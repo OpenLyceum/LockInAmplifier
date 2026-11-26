@@ -1,9 +1,14 @@
+import { Text } from "scenerystack/scenery";
 import { describe, expect, it } from "vitest";
 import {
   averagedPowerSpectrum,
   computeMagnitudeSpectrum,
   createSpectrumScratch,
 } from "../../src/common/model/Spectrum.js";
+import { instrumentStrings } from "../../src/common/view/instrumentText.js";
+import { SpectrumChartNode } from "../../src/common/view/SpectrumChartNode.js";
+import Colors from "../../src/LockInAmplifierColors.js";
+import { SAMPLING_SETTINGS, SPECTRUM_SETTINGS } from "../../src/LockInAmplifierConstants.js";
 
 describe("FFT spectrum", () => {
   it("reports calibrated peak amplitude and the Hann resolution bandwidth", () => {
@@ -26,6 +31,28 @@ describe("FFT spectrum", () => {
     const result = averagedPowerSpectrum(frames, scratch);
     expect(result).toBe(scratch.power);
     expect(result[bin]).toBeCloseTo((1 + 1 + 0.25 + 0.25) / 4, 12);
+  });
+
+  it("shows the first positive bin and its peak marker for a 10 Hz signal", () => {
+    const length = SPECTRUM_SETTINGS.RECORD_LENGTHS[0];
+    const frequency = SAMPLING_SETTINGS.SAMPLE_RATE / length;
+    const input = Float64Array.from({ length }, (_, i) => 0.5 * Math.sin((2 * Math.PI * i) / length));
+    const magnitudes = computeMagnitudeSpectrum(input, createSpectrumScratch(length));
+    const chart = new SpectrumChartNode({
+      width: 400,
+      height: 250,
+      title: instrumentStrings.charts.spectrumStringProperty,
+      color: Colors.inputTraceColorProperty,
+      magnitudes: () => magnitudes,
+      peaks: [{ frequency: () => frequency }],
+    });
+    try {
+      chart.step(0);
+      const markers = chart.getLeafTrails((node) => node instanceof Text && node.visible && node.string === "10 Hz");
+      expect(markers).toHaveLength(1);
+    } finally {
+      chart.dispose();
+    }
   });
 
   it("runs a 2048-point FFT in under 2 ms at the median", () => {

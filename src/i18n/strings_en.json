@@ -74,7 +74,7 @@
       },
       "currentDetails": "X reads {{x}} millivolts. {{noise}} Time constant {{tau}} milliseconds, {{slope}} decibels per octave. Recorded measurements: {{count}}.",
       "strip": "History of X. Shading represents measured mean plus or minus one standard deviation. A dashed line shows the predicted mean, with thin lines at one predicted standard deviation on each side.",
-      "histogram": "Distribution of X. Horizontal bars show the percentage of samples in voltage bins. A Gaussian curve shows the predicted distribution.",
+      "histogram": "Distribution of noise around the mean X level. Horizontal bars show the percentage of samples in voltage bins. A Gaussian curve shows the predicted distribution.",
       "bode": "Filter gain in decibels against log frequency. The half-power point is marked. The inset shows a unit-height bandwidth rectangle with the same area as the power response on linear axes.",
       "scaling": "Measured standard deviation against time constant on log axes. Each colored line predicts the noise for one filter order.",
       "controls": {
@@ -288,7 +288,7 @@
   },
   "filtering": {
     "strip": "Filtered output X",
-    "histogram": "Distribution of X",
+    "histogram": "Noise around the mean X level",
     "binProbability": "Samples per bin (%)",
     "bode": "Low-pass frequency response",
     "cutoffMarker": "−3 dB",

@@ -74,7 +74,7 @@
       },
       "currentDetails": "X indica {{x}} milivoltios. {{noise}} Constante de tiempo de {{tau}} milisegundos, pendiente de {{slope}} decibelios por octava. Mediciones registradas: {{count}}.",
       "strip": "Historial de X. La banda sombreada representa la media medida más o menos una desviación estándar. La línea discontinua indica la media prevista, con dos líneas finas a una desviación estándar prevista.",
-      "histogram": "Distribución de X. Las barras horizontales muestran el porcentaje de muestras por intervalo de tensión. Una curva gaussiana muestra la distribución prevista.",
+      "histogram": "Distribución del ruido en torno al valor medio de X. Las barras horizontales muestran el porcentaje de muestras por intervalo de tensión. Una curva gaussiana muestra la distribución prevista.",
       "bode": "Ganancia del filtro en decibelios frente a la frecuencia logarítmica. Se marca el punto de media potencia. En el recuadro con ejes lineales, un rectángulo de altura uno tiene la misma área que la respuesta de potencia.",
       "scaling": "Desviación estándar medida frente a la constante de tiempo en ejes logarítmicos. Cada curva indica el ruido previsto para un orden del filtro.",
       "controls": {
@@ -288,7 +288,7 @@
   },
   "filtering": {
     "strip": "Salida filtrada X",
-    "histogram": "Distribución de X",
+    "histogram": "Ruido en torno al valor medio de X",
     "binProbability": "Muestras por intervalo (%)",
     "bode": "Respuesta en frecuencia del pasa bajos",
     "cutoffMarker": "−3 dB",

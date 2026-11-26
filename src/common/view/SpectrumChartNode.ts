@@ -180,7 +180,7 @@ export class SpectrumChartNode extends ChartFrame {
   }
 
   private drawSpectrum(shape: Shape, magnitudes: Float64Array, resolution: number): void {
-    const firstBin = Math.max(settings.SPECTRUM_FIRST_BIN, Math.ceil(minimumFrequency / resolution));
+    const firstBin = Math.max(1, Math.ceil(minimumFrequency / resolution));
     const lastBin = Math.min(magnitudes.length - 1, Math.floor(maximumFrequency / resolution));
     this.columnMagnitudes.fill(-1);
     this.columnCounts.fill(0);
@@ -283,7 +283,7 @@ export class SpectrumChartNode extends ChartFrame {
         return;
       }
       const bin = Math.floor(frequency / resolution + 0.5);
-      if (!dc && bin < settings.SPECTRUM_FIRST_BIN) {
+      if (!dc && bin === 0) {
         return;
       }
       const magnitude = dc ? dc() : (magnitudes[bin] ?? 0);

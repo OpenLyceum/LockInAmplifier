@@ -49,7 +49,7 @@ describe("virtual experiment lock-in", () => {
     try {
       model.sampleProperty.value = "B";
       model.phaseProperty.value = 0.2;
-      acquire(model, 1);
+      acquire(model, 1.25);
       const { x, y, r, theta } = model.demodulator;
       model.record();
       expect(model.rowsProperty.value[0]).toEqual({
@@ -78,11 +78,11 @@ describe("virtual experiment lock-in", () => {
   it("preserves each scenario notebook until that sample is replaced", () => {
     const model = new VirtualExperimentModel();
     try {
-      acquire(model, 0.25);
+      acquire(model, 1.25);
       model.record();
       const choppedRows = model.rowsProperty.value;
       model.selectScenario("rcFilter");
-      acquire(model, 1);
+      acquire(model, 1.25);
       expect(model.inputOverloadProperty.value).toBe(false);
       model.record();
       model.selectScenario("choppedLight");
@@ -99,6 +99,7 @@ describe("virtual experiment lock-in", () => {
   it("follows the chopper and rejects records during the half-second re-lock", () => {
     const model = new VirtualExperimentModel();
     try {
+      model.timeConstantProperty.value = 0.03;
       acquire(model, 1);
       model.chopperFrequencyProperty.value = 137;
       expect(model.reference.frequencyHz).toBe(137);
@@ -110,6 +111,52 @@ describe("virtual experiment lock-in", () => {
       expect(model.referenceUnlockProperty.value).toBe(false);
       model.record();
       expect(model.rowsProperty.value[0]?.frequency).toBe(137);
+    } finally {
+      model.dispose();
+    }
+  });
+
+  it("waits for a new internal frequency to settle before recording", () => {
+    const model = new VirtualExperimentModel();
+    try {
+      model.selectScenario("rcFilter");
+      model.noiseDensityProperty.value = 0;
+      model.noise.driftRate = 0;
+      acquire(model, 1.25);
+      expect(model.canRecordProperty.value).toBe(true);
+      model.record();
+      model.internalFrequencyLogProperty.value = Math.log10(5000);
+      expect(model.canRecordProperty.value).toBe(false);
+      model.record();
+      model.timer.isPlayingProperty.value = false;
+      acquire(model, 2);
+      expect(model.canRecordProperty.value).toBe(false);
+      model.timer.isPlayingProperty.value = true;
+      acquire(model, 0.5);
+      model.record();
+      expect(model.rowsProperty.value).toHaveLength(1);
+      acquire(model, 1);
+      expect(model.canRecordProperty.value).toBe(true);
+      model.record();
+      const row = model.rowsProperty.value[1];
+      expect(row?.frequency).toBeCloseTo(5000);
+      const ratio = 5000 / model.scenarios.rcFilter.hiddenParameters.cutoffFrequency;
+      expect(row?.r).toBeCloseTo(1 / Math.hypot(1, ratio), 3);
+    } finally {
+      model.dispose();
+    }
+  });
+
+  it("waits for filter settling even after the external reference re-locks", () => {
+    const model = new VirtualExperimentModel();
+    try {
+      acquire(model, 1.25);
+      model.chopperFrequencyProperty.value = 137;
+      acquire(model, 0.5);
+      expect(model.referenceUnlockProperty.value).toBe(false);
+      expect(model.canRecordProperty.value).toBe(false);
+      acquire(model, 0.75);
+      expect(model.canRecordProperty.value).toBe(true);
     } finally {
       model.dispose();
     }
@@ -150,7 +197,7 @@ describe("virtual experiment lock-in", () => {
       model.sampleProperty.value = "C";
       model.noiseDensityProperty.value = settings.HIGH_NOISE_DENSITY;
       model.phaseProperty.value = Math.PI;
-      acquire(model, 0.25);
+      acquire(model, 2.25);
       model.record();
       expect(model.rowsProperty.value).toHaveLength(1);
       model.timer.isPlayingProperty.value = false;

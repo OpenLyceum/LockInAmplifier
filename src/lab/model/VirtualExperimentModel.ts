@@ -1,11 +1,11 @@
 /** Owns the Lab scenarios and their shared, fixed-rate acquisition pipeline. */
-import { BooleanProperty, NumberProperty, Property } from "scenerystack/axon";
+import { BooleanProperty, DerivedProperty, Multilink, NumberProperty, Property } from "scenerystack/axon";
 import { clamp, Random, Range, roundSymmetric } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import { Decimator } from "../../common/model/Decimator.js";
 import { Demodulator } from "../../common/model/Demodulator.js";
 import { Histogram } from "../../common/model/Histogram.js";
-import type { FilterOrder } from "../../common/model/LockInMath.js";
+import { type FilterOrder, settlingTime } from "../../common/model/LockInMath.js";
 import { NoiseSource } from "../../common/model/NoiseSource.js";
 import { ReferenceOscillator } from "../../common/model/ReferenceOscillator.js";
 import { RingBuffer } from "../../common/model/RingBuffer.js";
@@ -97,6 +97,11 @@ export class VirtualExperimentModel implements TModel {
   public readonly referenceUnlockProperty = new BooleanProperty(false);
   public readonly externalAvailableProperty = new BooleanProperty(true);
   public readonly rowsProperty = new Property<readonly LabRow[]>([]);
+  private readonly settledProperty = new BooleanProperty(false);
+  public readonly canRecordProperty = new DerivedProperty(
+    [this.settledProperty, this.referenceUnlockProperty, this.rowsProperty],
+    (settled, unlocked, rows) => settled && !unlocked && rows.length < settings.MAX_ROWS,
+  );
   public chopperAngle = 0;
   public readonly scopeInput = new RingBuffer(SCOPE_CAPACITY);
   public readonly scopePhase = new RingBuffer(SCOPE_CAPACITY);
@@ -105,6 +110,7 @@ export class VirtualExperimentModel implements TModel {
   private readonly savedNotebooks = new Map<ScenarioKey, readonly LabRow[]>();
   private lockUntil = 0;
   private overloadUntil = 0;
+  private settleUntil = 0;
   private lastExternalFrequency = LAB_SETTINGS.INITIAL_CHOP_FREQUENCY as number;
   private wasExternal = true;
   private readonly random: Random;
@@ -112,6 +118,7 @@ export class VirtualExperimentModel implements TModel {
 
   public readonly reference = new ReferenceOscillator(this.scenarios.choppedLight.chopper, { followSignalPhase: true });
   private readonly unlinkMainsFrequency?: () => void;
+  private readonly recordSettingsLink: { dispose: () => void };
   public readonly noise: NoiseSource;
   public demodulator = new Demodulator();
 
@@ -147,6 +154,9 @@ export class VirtualExperimentModel implements TModel {
     if (mainsFrequencyProperty) {
       const update = (frequency: MainsFrequencyProperty["value"]) => {
         this.noise.mainsFrequency = frequency;
+        if (this.scenarioProperty.value === "choppedLight") {
+          this.restartSettling();
+        }
       };
       mainsFrequencyProperty.link(update);
       this.unlinkMainsFrequency = () => mainsFrequencyProperty.unlink(update);
@@ -162,8 +172,8 @@ export class VirtualExperimentModel implements TModel {
       this.internalFrequencyLogProperty.value = Math.log10(defaults.frequency);
       this.noiseDensityProperty.value = defaults.density;
       this.reference.lockedProperty.value = key === "choppedLight";
-      this.rowsProperty.value = this.savedNotebooks.get(key) ?? [];
       this.resetAcquisition();
+      this.rowsProperty.value = this.savedNotebooks.get(key) ?? [];
     });
     this.reference.lockedProperty.lazyLink((external) => {
       if (external && !this.externalAvailableProperty.value) {
@@ -171,6 +181,7 @@ export class VirtualExperimentModel implements TModel {
       } else if (external) {
         this.beginRelock();
       } else {
+        this.restartSettling();
         this.referenceUnlockProperty.value = false;
       }
     });
@@ -178,10 +189,15 @@ export class VirtualExperimentModel implements TModel {
       this.scenarios.choppedLight.chopFrequency = frequency;
       if (this.reference.lockedProperty.value) {
         this.beginRelock();
+      } else if (this.scenarioProperty.value === "choppedLight") {
+        this.restartSettling();
       }
     });
     this.internalFrequencyLogProperty.link((logFrequency) => {
       this.reference.frequency = 10 ** logFrequency;
+      if (!this.reference.lockedProperty.value) {
+        this.restartSettling();
+      }
     });
     this.phaseProperty.link((phase) => {
       this.reference.phase = phase;
@@ -195,16 +211,36 @@ export class VirtualExperimentModel implements TModel {
     });
     this.sampleProperty.link((sample) => {
       this.scenarios.choppedLight.sampleInBeam = sample;
+      if (this.scenarioProperty.value === "choppedLight") {
+        this.restartSettling();
+      }
     });
     this.strainTrimProperty.link((strain) => {
       this.scenarios.bridge.resistanceTrim = LAB_SETTINGS.GAUGE_FACTOR * strain;
+      if (this.scenarioProperty.value === "bridge") {
+        this.restartSettling();
+      }
     });
     this.capacitanceTrimProperty.link((capacitance) => {
       this.scenarios.bridge.capacitanceTrim = capacitance;
+      if (this.scenarioProperty.value === "bridge") {
+        this.restartSettling();
+      }
     });
     this.noiseDensityProperty.link((density) => {
       this.noise.whiteDensity = density;
     });
+    this.recordSettingsLink = Multilink.multilink(
+      [
+        this.phaseProperty,
+        this.harmonicProperty,
+        this.timeConstantProperty,
+        this.filterOrderProperty,
+        this.inputRangeProperty,
+        this.noiseDensityProperty,
+      ],
+      () => this.restartSettling(),
+    );
   }
 
   private randomizeAll(): void {
@@ -222,8 +258,8 @@ export class VirtualExperimentModel implements TModel {
   /** Start a different unknown for the selected experiment using the Lab's seeded stream. */
   public randomizeScenario(): void {
     this.activeScenario.randomize(this.random);
-    this.rowsProperty.reset();
     this.resetAcquisition();
+    this.rowsProperty.reset();
   }
 
   public autoRange(): void {
@@ -241,11 +277,7 @@ export class VirtualExperimentModel implements TModel {
   }
 
   public record(): void {
-    if (
-      this.referenceUnlockProperty.value ||
-      this.clock.timeProperty.value === 0 ||
-      this.rowsProperty.value.length >= settings.MAX_ROWS
-    ) {
+    if (!this.canRecordProperty.value) {
       return;
     }
     const { x, y, r, theta } = this.demodulator;
@@ -284,6 +316,13 @@ export class VirtualExperimentModel implements TModel {
     this.lockUntil = this.clock.timeProperty.value + settings.LOCK_HOLD;
     this.referenceUnlockProperty.value = true;
     this.demodulator.reset();
+    this.restartSettling();
+  }
+
+  private restartSettling(): void {
+    this.settleUntil =
+      this.clock.timeProperty.value + settlingTime(this.timeConstantProperty.value, this.filterOrderProperty.value);
+    this.settledProperty.value = false;
   }
 
   /** Return a snapshot of the selected experiment's unknowns. */
@@ -334,13 +373,14 @@ export class VirtualExperimentModel implements TModel {
     this.randomizeAll();
     this.reference.lockedProperty.reset();
     this.savedNotebooks.clear();
-    this.rowsProperty.reset();
     this.resetAcquisition();
+    this.rowsProperty.reset();
   }
 
   private resetAcquisition(): void {
     this.timer.timeProperty.reset();
     this.clock.reset();
+    this.restartSettling();
     this.scenarios.choppedLight.chopper.reset();
     const external = this.reference.lockedProperty.value;
     this.reference.resetCarrier();
@@ -406,12 +446,16 @@ export class VirtualExperimentModel implements TModel {
     }
     this.inputOverloadProperty.value = endTime < this.overloadUntil;
     this.referenceUnlockProperty.value = external && endTime < this.lockUntil;
+    this.settledProperty.value = endTime >= this.settleUntil;
     this.timer.advance(due * sampleDt);
   }
 
   /** Release the Properties owned by the Lab and its composed models. */
   public dispose(): void {
     this.unlinkMainsFrequency?.();
+    this.recordSettingsLink.dispose();
+    this.canRecordProperty.dispose();
+    this.settledProperty.dispose();
     for (const property of this.controls) {
       property.dispose();
     }

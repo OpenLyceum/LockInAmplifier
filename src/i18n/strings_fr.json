@@ -74,7 +74,7 @@
       },
       "currentDetails": "X vaut {{x}} millivolts. {{noise}} Constante de temps de {{tau}} millisecondes, pente de {{slope}} décibels par octave. Mesures enregistrées : {{count}}.",
       "strip": "Historique de X. La bande ombrée représente la moyenne mesurée plus ou moins un écart-type. Une ligne en pointillés indique la moyenne prévue, avec deux lignes fines à un écart-type prévu.",
-      "histogram": "Distribution de X. Les barres horizontales montrent le pourcentage d’échantillons par intervalle de tension. Une courbe gaussienne montre la distribution prévue.",
+      "histogram": "Distribution du bruit autour de la valeur moyenne de X. Les barres horizontales montrent le pourcentage d’échantillons par intervalle de tension. Une courbe gaussienne montre la distribution prévue.",
       "bode": "Gain du filtre en décibels selon la fréquence logarithmique. Le point à mi-puissance est marqué. Sur les axes linéaires de l’encart, un rectangle de hauteur un a la même aire que la réponse en puissance.",
       "scaling": "Écart-type mesuré selon la constante de temps sur des axes logarithmiques. Chaque courbe indique le bruit prévu pour un ordre du filtre.",
       "controls": {
@@ -288,7 +288,7 @@
   },
   "filtering": {
     "strip": "Sortie filtrée X",
-    "histogram": "Distribution de X",
+    "histogram": "Bruit autour de la valeur moyenne de X",
     "binProbability": "Échantillons par intervalle (%)",
     "bode": "Réponse fréquentielle du passe-bas",
     "cutoffMarker": "−3 dB",

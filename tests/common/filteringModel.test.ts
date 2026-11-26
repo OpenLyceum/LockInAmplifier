@@ -4,6 +4,23 @@ import { predictedOutputNoise } from "../../src/common/model/LockInMath.js";
 import { FilteringModel } from "../../src/filtering/model/FilteringModel.js";
 
 describe("FilteringModel", () => {
+  it("keeps coherent mixer ripple in the output trace but excludes it from noise statistics", () => {
+    const model = new FilteringModel();
+    model.densityProperty.value = 0;
+    model.timeConstantProperty.value = 0.001;
+    for (let frame = 0; frame < 24; frame++) {
+      model.step(0.25);
+    }
+    const trace = new Float64Array(256);
+    model.history.copyLatest(trace.length, trace);
+    expect(Math.max(...trace) - Math.min(...trace)).toBeGreaterThan(0.01);
+    expect(model.measurementProgressProperty.value).toBe(1);
+    expect(model.measuredSigmaProperty.value).toBe(0);
+    model.recordSigma();
+    expect(model.measurementsProperty.value[0]?.sigma).toBe(0);
+    model.dispose();
+  });
+
   it.each([0.1, 1])("records settled noise within 15%% of prediction at τ = %s s", (tau) => {
     const model = new FilteringModel();
     model.amplitudeProperty.value = 0.05;

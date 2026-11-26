@@ -13,6 +13,7 @@ import {
   predictedOutputNoise,
   settlingTime,
 } from "../../common/model/LockInMath.js";
+import { LowPassCascade } from "../../common/model/LowPassCascade.js";
 import { NoiseSource } from "../../common/model/NoiseSource.js";
 import { ReferenceOscillator } from "../../common/model/ReferenceOscillator.js";
 import { RingBuffer } from "../../common/model/RingBuffer.js";
@@ -90,6 +91,7 @@ export class FilteringModel implements TModel {
   private readonly decimator = new Decimator();
   private readonly histogramScratch = new Float64Array(statsCapacity(Math.max(...FILTER_SETTINGS.TIME_CONSTANTS)));
   private demodulator = this.createDetector();
+  private noiseFilter = new LowPassCascade(settings.TIME_CONSTANT, settings.ORDER);
   private requiredSamples = statsCapacity(settings.TIME_CONSTANT);
   private stats = new RunningStats(this.requiredSamples);
   private statsStart = 0;
@@ -109,15 +111,19 @@ export class FilteringModel implements TModel {
     });
     this.timeConstantProperty.lazyLink((tau) => {
       this.demodulator.setTimeConstant(tau);
+      this.noiseFilter.setTimeConstant(tau);
       this.requiredSamples = statsCapacity(tau);
       this.stats = new RunningStats(this.requiredSamples);
       this.restartStatistics();
     });
     this.restartStatistics();
-    this.orderProperty.lazyLink(() => {
+    this.orderProperty.lazyLink((order) => {
       const x = this.demodulator.x;
+      const noise = this.noiseFilter.output;
       this.demodulator = this.createDetector();
       this.demodulator.reset(x);
+      this.noiseFilter = new LowPassCascade(this.timeConstantProperty.value, order as FilterOrder);
+      this.noiseFilter.reset(noise);
       this.restartStatistics();
     });
   }
@@ -140,7 +146,9 @@ export class FilteringModel implements TModel {
   private restartStatistics(): void {
     this.stats.reset();
     this.statCount = 0;
-    this.statsStart = this.sampleIndex / SAMPLE_RATE + this.settlingTimeProperty.value;
+    this.statsStart =
+      this.sampleIndex / SAMPLE_RATE +
+      settlingTime(this.timeConstantProperty.value, this.orderProperty.value as FilterOrder);
     this.measuredSigmaProperty.value = NaN;
     this.mutableMeasurementProgressProperty.reset();
   }
@@ -148,6 +156,7 @@ export class FilteringModel implements TModel {
   /** Start a reproducible off-to-on transition at the current simulation time. */
   public applyStep(): void {
     this.demodulator.reset();
+    this.noiseFilter.reset();
     this.xProperty.value = 0;
     this.decimator.reset();
     this.history.reset();
@@ -186,14 +195,17 @@ export class FilteringModel implements TModel {
     }
     for (let i = 0; i < count; i++) {
       const t = ++this.sampleIndex / SAMPLE_RATE;
-      this.demodulator.processSample(this.source.valueAt(t) + this.noise.sample(t), this.reference.inPhase(t), 0);
+      const noise = this.noise.sample(t);
+      const reference = this.reference.inPhase(t);
+      this.demodulator.processSample(this.source.valueAt(t) + noise, reference, 0);
+      const filteredNoise = this.noiseFilter.process(noise * reference);
       const x = this.demodulator.x;
       const average = this.decimator.process(x);
       if (average !== undefined) {
         this.history.push(average);
-        // Sample X directly so anti-alias averaging does not narrow the measured distribution.
+        // Measure noise before chart averaging, excluding the coherent sum-frequency ripple.
         if (t > this.statsStart) {
-          this.stats.push(x);
+          this.stats.push(this.source.amplitude + filteredNoise);
           this.statCount++;
         }
       }
@@ -219,6 +231,7 @@ export class FilteringModel implements TModel {
     this.timeConstantProperty.reset();
     this.orderProperty.reset();
     this.demodulator.reset(this.amplitudeProperty.value);
+    this.noiseFilter.reset();
     this.decimator.reset();
     this.history.reset();
     this.restartStatistics();

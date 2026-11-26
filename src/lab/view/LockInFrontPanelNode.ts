@@ -160,10 +160,6 @@ export class LockInFrontPanelNode extends Node {
       [model.referenceUnlockProperty, model.timer.timeProperty],
       (unlock, time) => !unlock && time > 0,
     );
-    const recordEnabledProperty = new DerivedProperty(
-      [availableProperty, model.rowsProperty],
-      (valid, entries) => valid && entries.length < settings.MAX_ROWS,
-    );
     const internalProperty = new DerivedProperty([model.reference.lockedProperty], (external) => !external);
     const syncReadoutProperty = new DerivedProperty(
       [model.reference.lockedProperty, model.chopperFrequencyProperty, lab.linkedFrequencyStringProperty],
@@ -289,7 +285,7 @@ export class LockInFrontPanelNode extends Node {
         record.addAccessibleResponse(StringUtils.fillIn(labA11y.rowRecordedStringProperty.value, { count: count + 1 }));
       }
     };
-    const record = key(lab.recordStringProperty, names.recordStringProperty, recordRow, recordEnabledProperty);
+    const record = key(lab.recordStringProperty, names.recordStringProperty, recordRow, model.canRecordProperty);
     bindInstrumentAction(record, keys.record, recordRow);
 
     const responses = new DisposalBag();
