@@ -69,4 +69,3 @@ Implement `LabScenario` under `src/lab/model/scenarios/` with SI units and a sca
 ## Compliance carve-outs
 
 - `memory-leak:ResponsePlot` — file-private class in `src/lab/view/LabResponsePlots.ts`. The leak suite covers it through `LabResponsePlots`, which builds and disposes both plots.
-- `skill:keyboard-help-sections`: `PhaseDetectionScreen` imports `instrumentCheckbox` from `src/common/view/instrumentControls.ts`, which also defines a `ComboBox` helper used by the other screens; `PhaseDetectionScreen` itself has no `ComboBox`.
