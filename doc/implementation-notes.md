@@ -13,3 +13,32 @@ The scope keeps signal values and carrier phase in separate, synchronized rings.
 An 80-sample block average feeds time histories at 256 Hz. Scenery views throttle time traces and the phasor trail to 30 redraws per wall-clock second. Spectra and the Filtering histogram target 5 Hz. Changing the shared voltage axis can redraw the histogram sooner to keep it aligned. Gain and scaling plots respond to settings or recorded measurements. The Lab response plots consume recorded rows and update when the notebook changes.
 
 The PDOM carries localized chart descriptions, readouts, and changes such as a recorded sample or a cleared overload. A redraw produces no per-point announcement.
+
+## Screens and layout
+
+Five screens share the sampling and demodulation core in `src/common/model/`, shared charts/helpers in `src/common/view/`, custom instrument controls in `src/common/controls/`, and template-owned `src/common/TimeModel.ts`:
+
+- `src/signal-and-noise/` — `SignalAndNoiseScreen`, `SignalAndNoiseModel`, `SignalAndNoiseScreenView`
+- `src/mixing/` — `MixingScreen`, `MixingModel`, `MixingScreenView`
+- `src/filtering/` — `FilteringScreen`, `FilteringModel`, `FilteringScreenView`
+- `src/phase/` — `PhaseDetectionScreen`, `PhaseDetectionModel`, `PhaseDetectionScreenView`
+- `src/lab/` — `VirtualExperimentScreen`, `VirtualExperimentModel`, `VirtualExperimentScreenView`, and scenarios under `src/lab/model/scenarios/` (`ChoppedLightScenario.ts`, `BridgeScenario.ts`, `RcFilterScenario.ts`)
+
+## Preferences and query parameters
+
+`src/preferences/lockInAmplifierQueryParameters.ts` declares two public startup query parameters:
+
+- `mainsFrequency` — `50` or `60` Hz (default `60`), surfaced at runtime in Preferences → Simulation via `src/preferences/LockInAmplifierPreferencesModel.ts` and `src/preferences/LockInAmplifierPreferencesNode.ts` and passed to `SignalAndNoiseScreen` and `VirtualExperimentScreen` from `src/main.ts`.
+- `seed` — integer PRNG seed (default `1`) for reproducible noise streams and Lab hidden parameters.
+
+## Disposal
+
+`src/common/view/DisposalBag.ts` collects Property links, listeners, and owned children for deterministic teardown. Every screen model disposes its composed `TimeModel` (`timer.dispose()`) alongside its Properties. Charts (`ScopeChartNode`, `StripChartNode`, `SpectrumChartNode`, `BodePlot`, `NoiseScalingPlot`, `HistogramNode`, `PhasorPlane`, `LabResponsePlots`), controls (`RotaryKnob`, `RotarySwitch`, `BlockDiagramNode`, `LockInAmplifierNumberControl`, `TimeConstantControl`, `SlopeRadioButtonGroup`, `ReadoutRow`), and all five `*ScreenSummaryContent` classes unlink from still-live models when disposed.
+
+## Testing
+
+Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
+
+- **Unit & leak tests** (`npm test`, Vitest with `happy-dom` and `--expose-gc`): signal-pipeline, filter, noise, spectrum, and screen-model tests under `tests/common/`, `tests/TimeModel.test.ts`, and `tests/memory-leak.test.ts` (using template-owned `tests/helpers/memoryLeak.ts` to cover models, charts, controls, all five screen summaries, and composed `TimeModel` disposal).
+- **Architecture & Biome plugins:** `tests/architecture.node-test.ts` and `tests/biome-plugins.node-test.ts` (`npm run test:architecture`), plus `npm run check:architecture` and `npm run check:unused`.
+- **Browser, fuzz & soak:** keyboard Playwright tests in `tests/browser/keyboard.spec.ts`, pointer/keyboard fuzz in `tests/fuzz/fuzz.spec.ts` (`npm run test:fuzz`), and headless/browser memory soaks in `tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` (`npm run test:soak`).
