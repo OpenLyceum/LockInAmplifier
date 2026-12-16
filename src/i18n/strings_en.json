@@ -191,7 +191,6 @@
     "readout": "{{label}}: {{value}}"
   },
   "preferences": {
-    "title": "Simulation",
     "mainsFrequency": "Mains frequency"
   },
   "charts": {
@@ -386,7 +385,6 @@
     "noiseNormal": "Normal",
     "bridgeDrive": "Excitation",
     "bridgeGauge": "Strain gauge",
-    "bridgeBalance": "Balance arm",
     "bridgeOutput": "Differential pickup",
     "strainTrim": "R-trim",
     "capacitanceTrim": "C-trim",
@@ -455,7 +453,6 @@
     "strain": "Strain",
     "capacitance": "Stray C",
     "cutoff": "Cutoff f꜀",
-    "revealWaiting": "Collect usable rows to compare with the hidden values.",
     "lightHint": "Tune the chopper close to twice the mains frequency and set τ to 30 ms to see beats. At 2f the chopped LED contributes zero.",
     "bridgeHint": "At θ = 0, strain appears in X and stray capacitance mainly in Y. Use low noise and adjust both trims to null the bridge.",
     "rcHint": "Sweep fᵣ and record each settled point. On the response plot, Θ = −45° at the cutoff when θ = 0.",

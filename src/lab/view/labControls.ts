@@ -15,12 +15,13 @@ export function dial<T>(
   name: TReadOnlyProperty<string>,
   enabledProperty?: TReadOnlyProperty<boolean>,
   radius?: number,
+  help = names.knobHelpStringProperty,
 ): RotarySwitch<T> {
   return new RotarySwitch(property, items, {
     ...(radius === undefined ? {} : { radius }),
     captionStringProperty: label,
     accessibleName: name,
-    accessibleHelpText: names.knobHelpStringProperty,
+    accessibleHelpText: help,
     ...(enabledProperty ? { enabledProperty } : {}),
   });
 }

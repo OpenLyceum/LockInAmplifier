@@ -191,7 +191,6 @@
     "readout": "{{label}}: {{value}}"
   },
   "preferences": {
-    "title": "Simulation",
     "mainsFrequency": "Fréquence du secteur"
   },
   "charts": {
@@ -386,7 +385,6 @@
     "noiseNormal": "Normal",
     "bridgeDrive": "Excitation",
     "bridgeGauge": "Jauge de contrainte",
-    "bridgeBalance": "Branche d’équilibrage",
     "bridgeOutput": "Tension différentielle",
     "strainTrim": "Réglage R",
     "capacitanceTrim": "Réglage C",
@@ -455,7 +453,6 @@
     "strain": "Déformation",
     "capacitance": "Capacité parasite",
     "cutoff": "Coupure f꜀",
-    "revealWaiting": "Enregistrez des mesures exploitables pour les comparer aux valeurs cachées.",
     "lightHint": "Réglez le hacheur près du double de la fréquence du secteur et τ à 30 ms pour voir des battements. À 2f, la DEL hachée ne contribue pas au signal détecté.",
     "bridgeHint": "À θ = 0, la déformation apparaît sur X et la capacité parasite surtout sur Y. Réduisez le bruit et ajustez les deux réglages pour mettre le pont à l’équilibre.",
     "rcHint": "Balayez fᵣ et enregistrez chaque point après stabilisation. Sur la courbe de réponse, Θ = −45° à la coupure si θ = 0.",

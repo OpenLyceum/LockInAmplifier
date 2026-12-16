@@ -338,6 +338,9 @@ export class LabApparatusNode extends Node {
       ],
       lab.noiseStringProperty,
       names.noiseStringProperty,
+      undefined,
+      undefined,
+      names.noiseHelpStringProperty,
     );
 
     const light = new HBox({

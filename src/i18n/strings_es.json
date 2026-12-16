@@ -191,7 +191,6 @@
     "readout": "{{label}}: {{value}}"
   },
   "preferences": {
-    "title": "Simulación",
     "mainsFrequency": "Frecuencia de la red eléctrica"
   },
   "charts": {
@@ -386,7 +385,6 @@
     "noiseNormal": "Normal",
     "bridgeDrive": "Excitación",
     "bridgeGauge": "Galga extensiométrica",
-    "bridgeBalance": "Rama de equilibrio",
     "bridgeOutput": "Tensión diferencial",
     "strainTrim": "Ajuste R",
     "capacitanceTrim": "Ajuste C",
@@ -455,7 +453,6 @@
     "strain": "Deformación",
     "capacitance": "Capacitancia parásita",
     "cutoff": "Corte f꜀",
-    "revealWaiting": "Registra mediciones válidas para compararlas con los valores ocultos.",
     "lightHint": "Ajusta el chopper cerca del doble de la frecuencia de la red y τ a 30 ms para ver batidos. A 2f, el LED modulado no contribuye a la señal detectada.",
     "bridgeHint": "Con θ = 0, la deformación se aprecia en X y la capacitancia parásita principalmente en Y. Reduce el ruido y usa los dos ajustes para equilibrar el puente.",
     "rcHint": "Barre fᵣ y registra cada punto una vez estabilizado. En la gráfica de respuesta, Θ = −45° en el corte si θ = 0.",
