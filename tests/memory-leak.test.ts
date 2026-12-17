@@ -47,6 +47,8 @@ import { SignalAndNoiseModel } from "../src/signal-and-noise/model/SignalAndNois
 import { SignalAndNoiseScreenSummaryContent } from "../src/signal-and-noise/view/SignalAndNoiseScreenSummaryContent.js";
 import { describeDisposalLeaks } from "./helpers/memoryLeak.js";
 
+// memory-leak-covers: ResponsePlot (file-private; LabResponsePlots builds and disposes both plots)
+
 const { EUROPE, NORTH_AMERICA } = NOISE_SETTINGS.MAINS_FREQUENCIES;
 const mainsFrequencyProperty = new Property<typeof EUROPE | typeof NORTH_AMERICA>(NORTH_AMERICA);
 

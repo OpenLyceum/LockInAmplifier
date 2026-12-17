@@ -68,4 +68,4 @@ Implement `LabScenario` under `src/lab/model/scenarios/` with SI units and a sca
 
 ## Compliance carve-outs
 
-- `memory-leak:ResponsePlot` — file-private class in `src/lab/view/LabResponsePlots.ts`. The leak suite covers it through `LabResponsePlots`, which builds and disposes both plots.
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
