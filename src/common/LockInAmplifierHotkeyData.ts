@@ -2,7 +2,7 @@ import { HotkeyData } from "scenerystack/scenery";
 import { AccessibleValueHandlerHotkeyDataCollection as valueKeys } from "scenerystack/sun";
 import { StringManager } from "../i18n/StringManager.js";
 
-const help = StringManager.getInstance().getInstrumentStrings().a11y.keyboard;
+const help = StringManager.getInstance().getA11yStrings().common.keyboard;
 const repoName = "lock-in-amplifier";
 
 export const LockInAmplifierHotkeyData = {

@@ -3,7 +3,7 @@ import { KeyboardHelpSection, KeyboardHelpSectionRow } from "scenerystack/scener
 import { LockInAmplifierHotkeyData as keys } from "../LockInAmplifierHotkeyData.js";
 import { instrumentStrings } from "./instrumentText.js";
 
-const help = instrumentStrings.a11y.keyboard;
+const help = instrumentStrings.a11y.common.keyboard;
 
 export function instrumentActionHelp(...actions: HotkeyData[]): KeyboardHelpSection {
   return new KeyboardHelpSection(

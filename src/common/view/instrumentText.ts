@@ -8,7 +8,17 @@ import { StringManager } from "../../i18n/StringManager.js";
 import Colors from "../../LockInAmplifierColors.js";
 import { CHART_SETTINGS, CONTROL_SETTINGS } from "../../LockInAmplifierConstants.js";
 
-export const instrumentStrings = StringManager.getInstance().getInstrumentStrings();
+const stringManager = StringManager.getInstance();
+/** Every localized group the instrument views read, assembled from the manager's group getters. */
+export const instrumentStrings = {
+  charts: stringManager.getChartStrings(),
+  controls: stringManager.getControlStrings(),
+  units: stringManager.getUnitStrings(),
+  filtering: stringManager.getFilteringStrings(),
+  phase: stringManager.getPhaseStrings(),
+  lab: stringManager.getLabStrings(),
+  a11y: stringManager.getA11yStrings(),
+};
 export const instrumentFont = new PhetFont(CONTROL_SETTINGS.FONT_SIZE);
 export const instrumentHeadingFont = new PhetFont({ size: CONTROL_SETTINGS.HEADING_SIZE, weight: "bold" });
 export const chartTitleFont = new PhetFont({ size: CHART_SETTINGS.TITLE_SIZE, weight: "bold" });
