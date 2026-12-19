@@ -7,192 +7,6 @@
     "phase": "Phase Detection",
     "lab": "Virtual Experiment"
   },
-  "a11y": {
-    "signalAndNoise": {
-      "screenSummary": {
-        "playArea": "The scope shows input voltage. The spectrum shows the voltage in each frequency bin.",
-        "controlArea": "Change the signal, noise, record length, averages, and detection bandwidth.",
-        "interactionHint": "Reveal the hidden signal, then try a longer record or narrow the detection band."
-      },
-      "currentDetails": "The signal is at {{frequency}} hertz. Signal RMS is {{signal}} volts and noise RMS is {{noise}} volts.",
-      "controls": {
-        "amplitude": "Amplitude A",
-        "frequency": "Frequency fₛ",
-        "showSignal": "Show hidden signal",
-        "density": "White noise eₙ",
-        "pink": "1/f corner",
-        "mains": "Mains pickup",
-        "record": "Record length",
-        "averages": "Averages",
-        "showBand": "Detection band",
-        "bandwidth": "Bandwidth B",
-        "window": "Time window",
-        "bandwidthHelp": "Includes white and 1/f noise density at the signal frequency."
-      },
-      "scope": "Triggered input waveform, in volts against milliseconds.",
-      "spectrum": "Input magnitude in decibel volts against log frequency.",
-      "scopeClean": "Triggered input and hidden signal, in volts against milliseconds.",
-      "spectrumBand": "Input magnitude in decibel volts against log frequency. The detection band is centered at {{frequency}}."
-    },
-    "mixing": {
-      "screenSummary": {
-        "playArea": "Four aligned plots show the input, reference, product, and filtered output. The strip chart shows how X changes over time.",
-        "controlArea": "Change the reference phase, frequency, or waveform and the low-pass filter settings.",
-        "interactionHint": "Unlock the reference and change its frequency by one hertz to see a beat in X."
-      },
-      "currentDetails": "The reference is at {{frequency}} hertz, phase {{phase}} degrees. X reads {{output}} volts.",
-      "controls": {
-        "amplitude": "Amplitude A",
-        "lock": "Lock reference to signal",
-        "refFrequency": "Reference fᵣ",
-        "phase": "Phase θ",
-        "waveform": "Waveform",
-        "third": "Add 3rd harmonic to signal",
-        "mixNoise": "Add noise",
-        "showSpectra": "Show spectra",
-        "timeConstant": "Time constant τ",
-        "slope": "Filter slope",
-        "window": "Time window"
-      },
-      "strip": "Ten seconds of filtered X in volts. The latest samples appear at the right.",
-      "scope": "{{stage}} waveform. Time is shared across the four plots.",
-      "spectrum": "{{stage}} spectrum. Frequency is shared across the four plots.",
-      "probes": {
-        "input": "Probe the signal plus noise",
-        "reference": "Probe the reference",
-        "product": "Probe the multiplier product",
-        "filter": "Probe the low-pass filter output",
-        "output": "Probe X",
-        "quadrature": "Probe Y"
-      }
-    },
-    "filtering": {
-      "screenSummary": {
-        "playArea": "The strip chart and histogram share a voltage axis. Below them, compare filter gain and measured noise.",
-        "controlArea": "Adjust the filter, amplitude and noise. Step the signal or record a measurement.",
-        "interactionHint": "Increase the time constant tenfold. Compare the noise band and settling time. Record several settings to trace a noise curve."
-      },
-      "currentDetails": "X reads {{x}} millivolts. {{noise}} Time constant {{tau}} milliseconds, {{slope}} decibels per octave. Recorded measurements: {{count}}.",
-      "strip": "History of X. Shading represents measured mean plus or minus one standard deviation. A dashed line shows the predicted mean, with thin lines at one predicted standard deviation on each side.",
-      "histogram": "Distribution of noise around the mean X level. Horizontal bars show the percentage of samples in voltage bins. A Gaussian curve shows the predicted distribution.",
-      "bode": "Filter gain in decibels against log frequency. The half-power point is marked. The inset shows a unit-height bandwidth rectangle with the same area as the power response on linear axes.",
-      "scaling": "Measured standard deviation against time constant on log axes. Each colored line predicts the noise for one filter order.",
-      "controls": {
-        "timeConstant": "Time constant τ",
-        "slope": "Filter slope",
-        "amplitude": "Signal amplitude A",
-        "density": "White noise density eₙ",
-        "step": "Step the signal from zero to the selected amplitude",
-        "record": "Record measured standard deviation",
-        "clear": "Clear recorded measurements",
-        "window": "Filtered output time window",
-        "speedHelp": "Fast runs the simulation at ten times normal speed."
-      },
-      "measuredNoise": "Measured noise is {{sigma}} millivolts.",
-      "predictedNoise": "Predicted noise is {{sigma}} millivolts.",
-      "stepSettled": "The step response has reached its 99 percent settling time.",
-      "sigmaRecorded": "Recorded a standard deviation of {{sigma}}."
-    },
-    "phase": {
-      "screenSummary": {
-        "playArea": "The phasor plane and strip chart show the detected signal.",
-        "controlArea": "Change the signal, reference phase, detuning and filter. Switch between single and dual detection.",
-        "interactionHint": "Turn the reference phase until X is near zero, then select Auto Phase. In dual mode, watch the magnitude as you turn the knob."
-      },
-      "currentDetails": "Dual mode. X {{x}} millivolts, Y {{y}} millivolts, magnitude {{r}} millivolts, angle {{theta}} degrees.",
-      "singleDetails": "Single mode. X {{x}} millivolts.",
-      "plane": "Equal-scale voltage axes. A trail fades over three seconds. In dual mode, the arrow and its projections show the output magnitude, phase and quadratures.",
-      "strip": "History of X, Y and magnitude in volts against time.",
-      "controls": {
-        "showFrame": "Show signal frame",
-        "signalPhase": "Signal phase φ",
-        "referencePhase": "Reference phase θ",
-        "knobHelp": "Arrow keys turn one degree. Page Up and Page Down turn fifteen degrees.",
-        "autoPhase": "Auto Phase",
-        "hidePhase": "Hide and randomize signal phase",
-        "amplitude": "Signal amplitude A",
-        "detune": "Detune, signal frequency minus reference frequency",
-        "density": "White noise density eₙ",
-        "timeConstant": "Time constant τ",
-        "slope": "Filter slope",
-        "single": "Single-phase detection",
-        "dual": "Dual-phase detection"
-      },
-      "autoPhaseResult": "Reference phase set to {{phase}}. Y reads {{y}}.",
-      "stripSingle": "History of the in-phase output X in volts."
-    },
-    "lab": {
-      "screenSummary": {
-        "playArea": "A bench instrument measures a signal from one of three experiments. A scope shows the raw input and a notebook stores measurements.",
-        "controlArea": "Use the rotary controls to set the amplifier. Record a reading, inspect the notebook and reveal the hidden quantities.",
-        "interactionHint": "Choose an experiment, wait for the readout to settle, then press Record."
-      },
-      "currentDetails": "{{scenario}}. {{reading}} {{count}} recorded rows.",
-      "reading": "Reference {{frequency}} hertz. X {{x}} volts and Y {{y}} volts.",
-      "unlock": "Reference unlocked. Outputs are invalid during relock.",
-      "inputOverload": "Input overload. Samples above the input range are clipped.",
-      "outputOverload": "Output overload. The magnitude of X exceeds sensitivity.",
-      "scope": "Unclipped input in volts against milliseconds. Dashed lines show the clipping thresholds when they fit the plot.",
-      "controls": {
-        "experiment": "Experiment",
-        "newSample": "New sample",
-        "reveal": "Reveal",
-        "hide": "Hide reveal",
-        "scope": "Raw input scope",
-        "response": "Response",
-        "table": "Table",
-        "export": "Export CSV",
-        "chopperSpeed": "Chopper speed",
-        "sample": "Sample",
-        "noise": "Input noise",
-        "strainTrim": "R-trim",
-        "capacitanceTrim": "C-trim",
-        "sensitivity": "Sensitivity",
-        "inputRange": "Input range",
-        "source": "Source",
-        "frequency": "Frequency",
-        "phase": "Phase θ",
-        "harmonic": "Harmonic",
-        "timeConstant": "Time constant",
-        "slope": "Slope",
-        "autoPhase": "AUTO PHASE",
-        "autoRange": "AUTO RANGE",
-        "record": "RECORD",
-        "firstDisplay": "Channel A display",
-        "secondDisplay": "Channel B display",
-        "previous": "Previous rows",
-        "next": "Next rows",
-        "delete": "Delete recorded row {{row}}",
-        "knobHelp": "Drag around the dial. Arrow keys turn it and Shift plus arrow keys make finer adjustments on continuous dials.",
-        "frequencyHelp": "The internal reference is logarithmic. Page Up and Page Down make coarse adjustments. Hold Shift with an arrow key for fine adjustments.",
-        "noiseHelp": "Choose a noise level to see when voltage peaks overload the selected input range."
-      },
-      "autoPhaseResult": "Reference phase set to {{phase}}. Allow the output to settle.",
-      "inputCleared": "Input overload cleared.",
-      "outputCleared": "Output overload cleared.",
-      "rowRecorded": "Row {{count}} recorded in the notebook.",
-      "sampleRevealed": "The hidden values are now shown in the notebook.",
-      "responsePlot": "{{quantity}}. Recorded points plotted: {{count}}."
-    },
-    "keyboard": {
-      "actions": "Instrument shortcuts",
-      "knobs": "Rotary controls",
-      "fine": "Turn continuous knobs in fine steps",
-      "coarse": "Turn knobs in coarse steps",
-      "autoPhase": "Auto Phase",
-      "record": "Record the measurement",
-      "step": "Step the input signal",
-      "autoPhaseKeys": "Press Alt plus Shift plus A for Auto Phase.",
-      "recordKeys": "Press Alt plus Shift plus R to record the measurement.",
-      "stepKeys": "Press Alt plus Shift plus S to step the input signal.",
-      "fineKeys": "Hold Shift and press an arrow key to turn a continuous knob in fine steps.",
-      "coarseKeys": "Press Page Up or Page Down to turn a knob in coarse steps."
-    },
-    "readout": "{{label}}: {{value}}"
-  },
-  "preferences": {
-    "mainsFrequency": "Mains frequency"
-  },
   "charts": {
     "scope": "Input waveform",
     "spectrum": "Input spectrum",
@@ -461,5 +275,193 @@
     "rcReveal": "The estimate uses the recorded points around −45° with the reference phase removed.",
     "csvFilename": "lock-in-lab.csv",
     "csvClipped": "Input clipped"
+  },
+  "a11y": {
+    "signalAndNoise": {
+      "screenSummary": {
+        "playArea": "The scope shows input voltage. The spectrum shows the voltage in each frequency bin.",
+        "controlArea": "Change the signal, noise, record length, averages, and detection bandwidth.",
+        "interactionHint": "Reveal the hidden signal, then try a longer record or narrow the detection band."
+      },
+      "currentDetails": "The signal is at {{frequency}} hertz. Signal RMS is {{signal}} volts and noise RMS is {{noise}} volts.",
+      "controls": {
+        "amplitude": "Amplitude A",
+        "frequency": "Frequency fₛ",
+        "showSignal": "Show hidden signal",
+        "density": "White noise eₙ",
+        "pink": "1/f corner",
+        "mains": "Mains pickup",
+        "record": "Record length",
+        "averages": "Averages",
+        "showBand": "Detection band",
+        "bandwidth": "Bandwidth B",
+        "window": "Time window",
+        "bandwidthHelp": "Includes white and 1/f noise density at the signal frequency."
+      },
+      "scope": "Triggered input waveform, in volts against milliseconds.",
+      "spectrum": "Input magnitude in decibel volts against log frequency.",
+      "scopeClean": "Triggered input and hidden signal, in volts against milliseconds.",
+      "spectrumBand": "Input magnitude in decibel volts against log frequency. The detection band is centered at {{frequency}}."
+    },
+    "mixing": {
+      "screenSummary": {
+        "playArea": "Four aligned plots show the input, reference, product, and filtered output. The strip chart shows how X changes over time.",
+        "controlArea": "Change the reference phase, frequency, or waveform and the low-pass filter settings.",
+        "interactionHint": "Unlock the reference and change its frequency by one hertz to see a beat in X."
+      },
+      "currentDetails": "The reference is at {{frequency}} hertz, phase {{phase}} degrees. X reads {{output}} volts.",
+      "controls": {
+        "amplitude": "Amplitude A",
+        "lock": "Lock reference to signal",
+        "refFrequency": "Reference fᵣ",
+        "phase": "Phase θ",
+        "waveform": "Waveform",
+        "third": "Add 3rd harmonic to signal",
+        "mixNoise": "Add noise",
+        "showSpectra": "Show spectra",
+        "timeConstant": "Time constant τ",
+        "slope": "Filter slope",
+        "window": "Time window"
+      },
+      "strip": "Ten seconds of filtered X in volts. The latest samples appear at the right.",
+      "scope": "{{stage}} waveform. Time is shared across the four plots.",
+      "spectrum": "{{stage}} spectrum. Frequency is shared across the four plots.",
+      "probes": {
+        "input": "Probe the signal plus noise",
+        "reference": "Probe the reference",
+        "product": "Probe the multiplier product",
+        "filter": "Probe the low-pass filter output",
+        "output": "Probe X",
+        "quadrature": "Probe Y"
+      }
+    },
+    "filtering": {
+      "screenSummary": {
+        "playArea": "The strip chart and histogram share a voltage axis. Below them, compare filter gain and measured noise.",
+        "controlArea": "Adjust the filter, amplitude and noise. Step the signal or record a measurement.",
+        "interactionHint": "Increase the time constant tenfold. Compare the noise band and settling time. Record several settings to trace a noise curve."
+      },
+      "currentDetails": "X reads {{x}} millivolts. {{noise}} Time constant {{tau}} milliseconds, {{slope}} decibels per octave. Recorded measurements: {{count}}.",
+      "strip": "History of X. Shading represents measured mean plus or minus one standard deviation. A dashed line shows the predicted mean, with thin lines at one predicted standard deviation on each side.",
+      "histogram": "Distribution of noise around the mean X level. Horizontal bars show the percentage of samples in voltage bins. A Gaussian curve shows the predicted distribution.",
+      "bode": "Filter gain in decibels against log frequency. The half-power point is marked. The inset shows a unit-height bandwidth rectangle with the same area as the power response on linear axes.",
+      "scaling": "Measured standard deviation against time constant on log axes. Each colored line predicts the noise for one filter order.",
+      "controls": {
+        "timeConstant": "Time constant τ",
+        "slope": "Filter slope",
+        "amplitude": "Signal amplitude A",
+        "density": "White noise density eₙ",
+        "step": "Step the signal from zero to the selected amplitude",
+        "record": "Record measured standard deviation",
+        "clear": "Clear recorded measurements",
+        "window": "Filtered output time window",
+        "speedHelp": "Fast runs the simulation at ten times normal speed."
+      },
+      "measuredNoise": "Measured noise is {{sigma}} millivolts.",
+      "predictedNoise": "Predicted noise is {{sigma}} millivolts.",
+      "stepSettled": "The step response has reached its 99 percent settling time.",
+      "sigmaRecorded": "Recorded a standard deviation of {{sigma}}."
+    },
+    "phase": {
+      "screenSummary": {
+        "playArea": "The phasor plane and strip chart show the detected signal.",
+        "controlArea": "Change the signal, reference phase, detuning and filter. Switch between single and dual detection.",
+        "interactionHint": "Turn the reference phase until X is near zero, then select Auto Phase. In dual mode, watch the magnitude as you turn the knob."
+      },
+      "currentDetails": "Dual mode. X {{x}} millivolts, Y {{y}} millivolts, magnitude {{r}} millivolts, angle {{theta}} degrees.",
+      "singleDetails": "Single mode. X {{x}} millivolts.",
+      "plane": "Equal-scale voltage axes. A trail fades over three seconds. In dual mode, the arrow and its projections show the output magnitude, phase and quadratures.",
+      "strip": "History of X, Y and magnitude in volts against time.",
+      "controls": {
+        "showFrame": "Show signal frame",
+        "signalPhase": "Signal phase φ",
+        "referencePhase": "Reference phase θ",
+        "knobHelp": "Arrow keys turn one degree. Page Up and Page Down turn fifteen degrees.",
+        "autoPhase": "Auto Phase",
+        "hidePhase": "Hide and randomize signal phase",
+        "amplitude": "Signal amplitude A",
+        "detune": "Detune, signal frequency minus reference frequency",
+        "density": "White noise density eₙ",
+        "timeConstant": "Time constant τ",
+        "slope": "Filter slope",
+        "single": "Single-phase detection",
+        "dual": "Dual-phase detection"
+      },
+      "autoPhaseResult": "Reference phase set to {{phase}}. Y reads {{y}}.",
+      "stripSingle": "History of the in-phase output X in volts."
+    },
+    "lab": {
+      "screenSummary": {
+        "playArea": "A bench instrument measures a signal from one of three experiments. A scope shows the raw input and a notebook stores measurements.",
+        "controlArea": "Use the rotary controls to set the amplifier. Record a reading, inspect the notebook and reveal the hidden quantities.",
+        "interactionHint": "Choose an experiment, wait for the readout to settle, then press Record."
+      },
+      "currentDetails": "{{scenario}}. {{reading}} {{count}} recorded rows.",
+      "reading": "Reference {{frequency}} hertz. X {{x}} volts and Y {{y}} volts.",
+      "unlock": "Reference unlocked. Outputs are invalid during relock.",
+      "inputOverload": "Input overload. Samples above the input range are clipped.",
+      "outputOverload": "Output overload. The magnitude of X exceeds sensitivity.",
+      "scope": "Unclipped input in volts against milliseconds. Dashed lines show the clipping thresholds when they fit the plot.",
+      "controls": {
+        "experiment": "Experiment",
+        "newSample": "New sample",
+        "reveal": "Reveal",
+        "hide": "Hide reveal",
+        "scope": "Raw input scope",
+        "response": "Response",
+        "table": "Table",
+        "export": "Export CSV",
+        "chopperSpeed": "Chopper speed",
+        "sample": "Sample",
+        "noise": "Input noise",
+        "strainTrim": "R-trim",
+        "capacitanceTrim": "C-trim",
+        "sensitivity": "Sensitivity",
+        "inputRange": "Input range",
+        "source": "Source",
+        "frequency": "Frequency",
+        "phase": "Phase θ",
+        "harmonic": "Harmonic",
+        "timeConstant": "Time constant",
+        "slope": "Slope",
+        "autoPhase": "AUTO PHASE",
+        "autoRange": "AUTO RANGE",
+        "record": "RECORD",
+        "firstDisplay": "Channel A display",
+        "secondDisplay": "Channel B display",
+        "previous": "Previous rows",
+        "next": "Next rows",
+        "delete": "Delete recorded row {{row}}",
+        "knobHelp": "Drag around the dial. Arrow keys turn it and Shift plus arrow keys make finer adjustments on continuous dials.",
+        "frequencyHelp": "The internal reference is logarithmic. Page Up and Page Down make coarse adjustments. Hold Shift with an arrow key for fine adjustments.",
+        "noiseHelp": "Choose a noise level to see when voltage peaks overload the selected input range."
+      },
+      "autoPhaseResult": "Reference phase set to {{phase}}. Allow the output to settle.",
+      "inputCleared": "Input overload cleared.",
+      "outputCleared": "Output overload cleared.",
+      "rowRecorded": "Row {{count}} recorded in the notebook.",
+      "sampleRevealed": "The hidden values are now shown in the notebook.",
+      "responsePlot": "{{quantity}}. Recorded points plotted: {{count}}."
+    },
+    "common": {
+      "keyboard": {
+        "actions": "Instrument shortcuts",
+        "knobs": "Rotary controls",
+        "fine": "Turn continuous knobs in fine steps",
+        "coarse": "Turn knobs in coarse steps",
+        "autoPhase": "Auto Phase",
+        "record": "Record the measurement",
+        "step": "Step the input signal",
+        "autoPhaseKeys": "Press Alt plus Shift plus A for Auto Phase.",
+        "recordKeys": "Press Alt plus Shift plus R to record the measurement.",
+        "stepKeys": "Press Alt plus Shift plus S to step the input signal.",
+        "fineKeys": "Hold Shift and press an arrow key to turn a continuous knob in fine steps.",
+        "coarseKeys": "Press Page Up or Page Down to turn a knob in coarse steps."
+      },
+      "readout": "{{label}}: {{value}}"
+    }
+  },
+  "preferences": {
+    "mainsFrequency": "Mains frequency"
   }
 }

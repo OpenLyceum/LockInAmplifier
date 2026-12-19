@@ -36,7 +36,7 @@ export class ReadoutRow extends HBox {
       xAlign: "left",
       preferredWidth: width - badgeWidth - metrics.CONTENT_GAP,
     });
-    const description = new PatternStringProperty(instrumentStrings.a11y.readoutStringProperty, {
+    const description = new PatternStringProperty(instrumentStrings.a11y.common.readoutStringProperty, {
       label: labelProperty,
       value: valueProperty,
     });

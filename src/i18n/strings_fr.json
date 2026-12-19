@@ -7,192 +7,6 @@
     "phase": "Détection de phase",
     "lab": "Expérience virtuelle"
   },
-  "a11y": {
-    "signalAndNoise": {
-      "screenSummary": {
-        "playArea": "L’oscilloscope affiche la tension d’entrée. Le spectre indique la tension dans chaque intervalle de fréquence.",
-        "controlArea": "Réglez le signal, le bruit, la durée d’acquisition, le nombre de moyennes et la bande de détection.",
-        "interactionHint": "Affichez le signal masqué, puis allongez l’acquisition ou réduisez la bande de détection."
-      },
-      "currentDetails": "La fréquence du signal est de {{frequency}} hertz. La valeur efficace du signal est de {{signal}} volts et celle du bruit de {{noise}} volts.",
-      "controls": {
-        "amplitude": "Amplitude A",
-        "frequency": "Fréquence fₛ",
-        "showSignal": "Afficher le signal masqué",
-        "density": "Bruit blanc eₙ",
-        "pink": "Fréquence de coin du bruit en 1/f",
-        "mains": "Parasite secteur",
-        "record": "Durée d’acquisition",
-        "averages": "Nombre de moyennes",
-        "showBand": "Bande de détection",
-        "bandwidth": "Bande passante B",
-        "window": "Fenêtre temporelle",
-        "bandwidthHelp": "Tient compte de la densité du bruit blanc et du bruit en 1/f à la fréquence du signal."
-      },
-      "scope": "Tension d’entrée avec déclenchement, en volts en fonction du temps en millisecondes.",
-      "spectrum": "Amplitude d’entrée en décibels par rapport à un volt, en fonction de la fréquence logarithmique.",
-      "scopeClean": "Tension d’entrée et signal masqué, en volts en fonction du temps en millisecondes, avec déclenchement.",
-      "spectrumBand": "Amplitude d’entrée en décibels par rapport à un volt, en fonction de la fréquence logarithmique. La bande de détection est centrée sur {{frequency}}."
-    },
-    "mixing": {
-      "screenSummary": {
-        "playArea": "Quatre graphiques alignés montrent l’entrée, le signal de référence, le produit et la sortie filtrée. Le tracé déroulant montre l’évolution de X.",
-        "controlArea": "Réglez la phase, la fréquence ou la forme du signal de référence ainsi que le filtre passe-bas.",
-        "interactionHint": "Déverrouillez le signal de référence et décalez sa fréquence d’un hertz pour voir un battement sur X."
-      },
-      "currentDetails": "Le signal de référence est à {{frequency}} hertz et sa phase est de {{phase}} degrés. X vaut {{output}} volts.",
-      "controls": {
-        "amplitude": "Amplitude A",
-        "lock": "Verrouiller la référence sur le signal",
-        "refFrequency": "Référence fᵣ",
-        "phase": "Phase θ",
-        "waveform": "Forme d’onde",
-        "third": "Ajouter le 3ᵉ harmonique au signal",
-        "mixNoise": "Ajouter du bruit",
-        "showSpectra": "Afficher les spectres",
-        "timeConstant": "Constante de temps τ",
-        "slope": "Pente du filtre",
-        "window": "Fenêtre temporelle"
-      },
-      "strip": "Dix secondes de sortie filtrée X en volts. Les échantillons récents apparaissent à droite.",
-      "scope": "Forme d’onde de {{stage}}. Les quatre graphiques partagent le même axe de temps.",
-      "spectrum": "Spectre de {{stage}}. Les quatre graphiques partagent le même axe de fréquence.",
-      "probes": {
-        "input": "Sonder le signal bruité",
-        "reference": "Sonder le signal de référence",
-        "product": "Sonder le produit du mélangeur",
-        "filter": "Sonder la sortie du filtre passe-bas",
-        "output": "Sonder X",
-        "quadrature": "Sonder Y"
-      }
-    },
-    "filtering": {
-      "screenSummary": {
-        "playArea": "Le tracé temporel et l’histogramme partagent un axe de tension. En dessous, comparez le gain du filtre et le bruit mesuré.",
-        "controlArea": "Réglez le filtre, l’amplitude et le bruit. Appliquez un échelon ou enregistrez une mesure.",
-        "interactionHint": "Multipliez la constante de temps par dix. Comparez l’étendue du bruit et le temps d’établissement. Enregistrez plusieurs réglages pour tracer une courbe de bruit."
-      },
-      "currentDetails": "X vaut {{x}} millivolts. {{noise}} Constante de temps de {{tau}} millisecondes, pente de {{slope}} décibels par octave. Mesures enregistrées : {{count}}.",
-      "strip": "Historique de X. La bande ombrée représente la moyenne mesurée plus ou moins un écart-type. Une ligne en pointillés indique la moyenne prévue, avec deux lignes fines à un écart-type prévu.",
-      "histogram": "Distribution du bruit autour de la valeur moyenne de X. Les barres horizontales montrent le pourcentage d’échantillons par intervalle de tension. Une courbe gaussienne montre la distribution prévue.",
-      "bode": "Gain du filtre en décibels selon la fréquence logarithmique. Le point à mi-puissance est marqué. Sur les axes linéaires de l’encart, un rectangle de hauteur un a la même aire que la réponse en puissance.",
-      "scaling": "Écart-type mesuré selon la constante de temps sur des axes logarithmiques. Chaque courbe indique le bruit prévu pour un ordre du filtre.",
-      "controls": {
-        "timeConstant": "Constante de temps τ",
-        "slope": "Pente du filtre",
-        "amplitude": "Amplitude A du signal",
-        "density": "Densité de bruit blanc eₙ",
-        "step": "Faire passer le signal de zéro à l’amplitude choisie",
-        "record": "Enregistrer l’écart-type mesuré",
-        "clear": "Effacer les mesures enregistrées",
-        "window": "Fenêtre temporelle de la sortie filtrée",
-        "speedHelp": "Le mode rapide fait avancer la simulation dix fois plus vite."
-      },
-      "measuredNoise": "Le bruit mesuré vaut {{sigma}} millivolts.",
-      "predictedNoise": "Le bruit prévu vaut {{sigma}} millivolts.",
-      "stepSettled": "La réponse à l’échelon a atteint le temps d’établissement à 99 pour cent.",
-      "sigmaRecorded": "Écart-type de {{sigma}} enregistré."
-    },
-    "phase": {
-      "screenSummary": {
-        "playArea": "Le diagramme de phase et le tracé temporel montrent le signal détecté.",
-        "controlArea": "Réglez le signal, la phase de référence, l’écart de fréquence et le filtre. Choisissez la détection à une ou deux phases.",
-        "interactionHint": "Réglez la phase de référence pour amener X près de zéro, puis sélectionnez Phase automatique. En mode deux phases, observez le module en tournant le bouton."
-      },
-      "currentDetails": "Deux phases. X vaut {{x}} millivolts, Y vaut {{y}} millivolts, le module vaut {{r}} millivolts et l’angle vaut {{theta}} degrés.",
-      "singleDetails": "Une phase. X vaut {{x}} millivolts.",
-      "plane": "Les axes de tension ont la même échelle. La trace s’efface en trois secondes. En mode deux phases, la flèche et ses projections indiquent le module, la phase et les composantes.",
-      "strip": "Historique de X, Y et du module en volts en fonction du temps.",
-      "controls": {
-        "showFrame": "Afficher le repère du signal",
-        "signalPhase": "Phase φ du signal",
-        "referencePhase": "Phase θ de référence",
-        "knobHelp": "Les flèches tournent d’un degré. Page précédente et Page suivante tournent de quinze degrés.",
-        "autoPhase": "Phase automatique",
-        "hidePhase": "Masquer et tirer au hasard la phase du signal",
-        "amplitude": "Amplitude A du signal",
-        "detune": "Écart de fréquence, fréquence du signal moins fréquence de référence",
-        "density": "Densité de bruit blanc eₙ",
-        "timeConstant": "Constante de temps τ",
-        "slope": "Pente du filtre",
-        "single": "Détection à une phase",
-        "dual": "Détection à deux phases"
-      },
-      "autoPhaseResult": "Phase de référence réglée à {{phase}}. Y vaut {{y}}.",
-      "stripSingle": "Historique de la sortie en phase X en volts."
-    },
-    "lab": {
-      "screenSummary": {
-        "playArea": "Un instrument de laboratoire mesure le signal de l’une des trois expériences. Un oscilloscope montre l’entrée brute et un cahier conserve les mesures.",
-        "controlArea": "Réglez l’amplificateur à l’aide des boutons rotatifs. Enregistrez une mesure, consultez le cahier et révélez les grandeurs cachées.",
-        "interactionHint": "Choisissez une expérience, attendez que la mesure se stabilise, puis appuyez sur Enregistrer."
-      },
-      "currentDetails": "{{scenario}}. {{reading}} Lignes enregistrées : {{count}}.",
-      "reading": "Référence à {{frequency}} hertz. X vaut {{x}} volts et Y vaut {{y}} volts.",
-      "unlock": "Référence déverrouillée. Les sorties sont invalides pendant le reverrouillage.",
-      "inputOverload": "Surcharge d’entrée. Les échantillons qui dépassent la plage d’entrée sont écrêtés.",
-      "outputOverload": "Surcharge de sortie. La valeur absolue de X dépasse la sensibilité.",
-      "scope": "Entrée avant écrêtage en volts selon le temps en millisecondes. Les pointillés indiquent les seuils d’écrêtage lorsqu’ils sont visibles.",
-      "controls": {
-        "experiment": "Expérience",
-        "newSample": "Nouvel échantillon",
-        "reveal": "Révéler",
-        "hide": "Masquer les valeurs",
-        "scope": "Oscilloscope de l’entrée brute",
-        "response": "Réponse",
-        "table": "Tableau",
-        "export": "Exporter en CSV",
-        "chopperSpeed": "Fréquence du hacheur",
-        "sample": "Échantillon",
-        "noise": "Bruit d’entrée",
-        "strainTrim": "Réglage R",
-        "capacitanceTrim": "Réglage C",
-        "sensitivity": "Sensibilité",
-        "inputRange": "Plage d’entrée",
-        "source": "Source",
-        "frequency": "Fréquence",
-        "phase": "Phase θ",
-        "harmonic": "Harmonique",
-        "timeConstant": "Constante de temps",
-        "slope": "Pente",
-        "autoPhase": "PHASE AUTO",
-        "autoRange": "PLAGE AUTO",
-        "record": "ENREGISTRER",
-        "firstDisplay": "Affichage du canal A",
-        "secondDisplay": "Affichage du canal B",
-        "previous": "Lignes précédentes",
-        "next": "Lignes suivantes",
-        "delete": "Supprimer la ligne enregistrée {{row}}",
-        "knobHelp": "Faites glisser autour du cadran. Utilisez les flèches pour le tourner. Sur les cadrans continus, Maj plus une flèche affine le réglage.",
-        "frequencyHelp": "Le réglage de la référence interne est logarithmique. Page précédente et Page suivante permettent de grands pas. Maintenez Maj avec une flèche pour affiner.",
-        "noiseHelp": "Choisissez un niveau de bruit pour voir quand les crêtes de tension surchargent l’entrée."
-      },
-      "autoPhaseResult": "Phase de référence réglée à {{phase}}. Attendez que la sortie se stabilise.",
-      "inputCleared": "Fin de la surcharge d’entrée.",
-      "outputCleared": "Fin de la surcharge de sortie.",
-      "rowRecorded": "Ligne {{count}} enregistrée dans le cahier.",
-      "sampleRevealed": "Les valeurs cachées sont maintenant visibles dans le cahier.",
-      "responsePlot": "{{quantity}}. Points enregistrés affichés : {{count}}."
-    },
-    "keyboard": {
-      "actions": "Raccourcis de l’instrument",
-      "knobs": "Boutons rotatifs",
-      "fine": "Affiner le réglage des boutons continus",
-      "coarse": "Tourner les boutons par grands pas",
-      "autoPhase": "Phase automatique",
-      "record": "Enregistrer la mesure",
-      "step": "Appliquer un échelon à l’entrée",
-      "autoPhaseKeys": "Appuyez sur Alt, Maj et A pour régler la phase automatiquement.",
-      "recordKeys": "Appuyez sur Alt, Maj et R pour enregistrer la mesure.",
-      "stepKeys": "Appuyez sur Alt, Maj et S pour appliquer un échelon à l’entrée.",
-      "fineKeys": "Maintenez Maj et appuyez sur une flèche pour affiner le réglage d’un bouton continu.",
-      "coarseKeys": "Appuyez sur Page précédente ou Page suivante pour tourner un bouton par grands pas."
-    },
-    "readout": "{{label}}: {{value}}"
-  },
-  "preferences": {
-    "mainsFrequency": "Fréquence du secteur"
-  },
   "charts": {
     "scope": "Forme d’onde d’entrée",
     "spectrum": "Spectre d’entrée",
@@ -461,5 +275,193 @@
     "rcReveal": "L’estimation utilise les points enregistrés autour de −45°, après correction de la phase de référence.",
     "csvFilename": "cahier-detection-synchrone.csv",
     "csvClipped": "Entrée écrêtée"
+  },
+  "a11y": {
+    "signalAndNoise": {
+      "screenSummary": {
+        "playArea": "L’oscilloscope affiche la tension d’entrée. Le spectre indique la tension dans chaque intervalle de fréquence.",
+        "controlArea": "Réglez le signal, le bruit, la durée d’acquisition, le nombre de moyennes et la bande de détection.",
+        "interactionHint": "Affichez le signal masqué, puis allongez l’acquisition ou réduisez la bande de détection."
+      },
+      "currentDetails": "La fréquence du signal est de {{frequency}} hertz. La valeur efficace du signal est de {{signal}} volts et celle du bruit de {{noise}} volts.",
+      "controls": {
+        "amplitude": "Amplitude A",
+        "frequency": "Fréquence fₛ",
+        "showSignal": "Afficher le signal masqué",
+        "density": "Bruit blanc eₙ",
+        "pink": "Fréquence de coin du bruit en 1/f",
+        "mains": "Parasite secteur",
+        "record": "Durée d’acquisition",
+        "averages": "Nombre de moyennes",
+        "showBand": "Bande de détection",
+        "bandwidth": "Bande passante B",
+        "window": "Fenêtre temporelle",
+        "bandwidthHelp": "Tient compte de la densité du bruit blanc et du bruit en 1/f à la fréquence du signal."
+      },
+      "scope": "Tension d’entrée avec déclenchement, en volts en fonction du temps en millisecondes.",
+      "spectrum": "Amplitude d’entrée en décibels par rapport à un volt, en fonction de la fréquence logarithmique.",
+      "scopeClean": "Tension d’entrée et signal masqué, en volts en fonction du temps en millisecondes, avec déclenchement.",
+      "spectrumBand": "Amplitude d’entrée en décibels par rapport à un volt, en fonction de la fréquence logarithmique. La bande de détection est centrée sur {{frequency}}."
+    },
+    "mixing": {
+      "screenSummary": {
+        "playArea": "Quatre graphiques alignés montrent l’entrée, le signal de référence, le produit et la sortie filtrée. Le tracé déroulant montre l’évolution de X.",
+        "controlArea": "Réglez la phase, la fréquence ou la forme du signal de référence ainsi que le filtre passe-bas.",
+        "interactionHint": "Déverrouillez le signal de référence et décalez sa fréquence d’un hertz pour voir un battement sur X."
+      },
+      "currentDetails": "Le signal de référence est à {{frequency}} hertz et sa phase est de {{phase}} degrés. X vaut {{output}} volts.",
+      "controls": {
+        "amplitude": "Amplitude A",
+        "lock": "Verrouiller la référence sur le signal",
+        "refFrequency": "Référence fᵣ",
+        "phase": "Phase θ",
+        "waveform": "Forme d’onde",
+        "third": "Ajouter le 3ᵉ harmonique au signal",
+        "mixNoise": "Ajouter du bruit",
+        "showSpectra": "Afficher les spectres",
+        "timeConstant": "Constante de temps τ",
+        "slope": "Pente du filtre",
+        "window": "Fenêtre temporelle"
+      },
+      "strip": "Dix secondes de sortie filtrée X en volts. Les échantillons récents apparaissent à droite.",
+      "scope": "Forme d’onde de {{stage}}. Les quatre graphiques partagent le même axe de temps.",
+      "spectrum": "Spectre de {{stage}}. Les quatre graphiques partagent le même axe de fréquence.",
+      "probes": {
+        "input": "Sonder le signal bruité",
+        "reference": "Sonder le signal de référence",
+        "product": "Sonder le produit du mélangeur",
+        "filter": "Sonder la sortie du filtre passe-bas",
+        "output": "Sonder X",
+        "quadrature": "Sonder Y"
+      }
+    },
+    "filtering": {
+      "screenSummary": {
+        "playArea": "Le tracé temporel et l’histogramme partagent un axe de tension. En dessous, comparez le gain du filtre et le bruit mesuré.",
+        "controlArea": "Réglez le filtre, l’amplitude et le bruit. Appliquez un échelon ou enregistrez une mesure.",
+        "interactionHint": "Multipliez la constante de temps par dix. Comparez l’étendue du bruit et le temps d’établissement. Enregistrez plusieurs réglages pour tracer une courbe de bruit."
+      },
+      "currentDetails": "X vaut {{x}} millivolts. {{noise}} Constante de temps de {{tau}} millisecondes, pente de {{slope}} décibels par octave. Mesures enregistrées : {{count}}.",
+      "strip": "Historique de X. La bande ombrée représente la moyenne mesurée plus ou moins un écart-type. Une ligne en pointillés indique la moyenne prévue, avec deux lignes fines à un écart-type prévu.",
+      "histogram": "Distribution du bruit autour de la valeur moyenne de X. Les barres horizontales montrent le pourcentage d’échantillons par intervalle de tension. Une courbe gaussienne montre la distribution prévue.",
+      "bode": "Gain du filtre en décibels selon la fréquence logarithmique. Le point à mi-puissance est marqué. Sur les axes linéaires de l’encart, un rectangle de hauteur un a la même aire que la réponse en puissance.",
+      "scaling": "Écart-type mesuré selon la constante de temps sur des axes logarithmiques. Chaque courbe indique le bruit prévu pour un ordre du filtre.",
+      "controls": {
+        "timeConstant": "Constante de temps τ",
+        "slope": "Pente du filtre",
+        "amplitude": "Amplitude A du signal",
+        "density": "Densité de bruit blanc eₙ",
+        "step": "Faire passer le signal de zéro à l’amplitude choisie",
+        "record": "Enregistrer l’écart-type mesuré",
+        "clear": "Effacer les mesures enregistrées",
+        "window": "Fenêtre temporelle de la sortie filtrée",
+        "speedHelp": "Le mode rapide fait avancer la simulation dix fois plus vite."
+      },
+      "measuredNoise": "Le bruit mesuré vaut {{sigma}} millivolts.",
+      "predictedNoise": "Le bruit prévu vaut {{sigma}} millivolts.",
+      "stepSettled": "La réponse à l’échelon a atteint le temps d’établissement à 99 pour cent.",
+      "sigmaRecorded": "Écart-type de {{sigma}} enregistré."
+    },
+    "phase": {
+      "screenSummary": {
+        "playArea": "Le diagramme de phase et le tracé temporel montrent le signal détecté.",
+        "controlArea": "Réglez le signal, la phase de référence, l’écart de fréquence et le filtre. Choisissez la détection à une ou deux phases.",
+        "interactionHint": "Réglez la phase de référence pour amener X près de zéro, puis sélectionnez Phase automatique. En mode deux phases, observez le module en tournant le bouton."
+      },
+      "currentDetails": "Deux phases. X vaut {{x}} millivolts, Y vaut {{y}} millivolts, le module vaut {{r}} millivolts et l’angle vaut {{theta}} degrés.",
+      "singleDetails": "Une phase. X vaut {{x}} millivolts.",
+      "plane": "Les axes de tension ont la même échelle. La trace s’efface en trois secondes. En mode deux phases, la flèche et ses projections indiquent le module, la phase et les composantes.",
+      "strip": "Historique de X, Y et du module en volts en fonction du temps.",
+      "controls": {
+        "showFrame": "Afficher le repère du signal",
+        "signalPhase": "Phase φ du signal",
+        "referencePhase": "Phase θ de référence",
+        "knobHelp": "Les flèches tournent d’un degré. Page précédente et Page suivante tournent de quinze degrés.",
+        "autoPhase": "Phase automatique",
+        "hidePhase": "Masquer et tirer au hasard la phase du signal",
+        "amplitude": "Amplitude A du signal",
+        "detune": "Écart de fréquence, fréquence du signal moins fréquence de référence",
+        "density": "Densité de bruit blanc eₙ",
+        "timeConstant": "Constante de temps τ",
+        "slope": "Pente du filtre",
+        "single": "Détection à une phase",
+        "dual": "Détection à deux phases"
+      },
+      "autoPhaseResult": "Phase de référence réglée à {{phase}}. Y vaut {{y}}.",
+      "stripSingle": "Historique de la sortie en phase X en volts."
+    },
+    "lab": {
+      "screenSummary": {
+        "playArea": "Un instrument de laboratoire mesure le signal de l’une des trois expériences. Un oscilloscope montre l’entrée brute et un cahier conserve les mesures.",
+        "controlArea": "Réglez l’amplificateur à l’aide des boutons rotatifs. Enregistrez une mesure, consultez le cahier et révélez les grandeurs cachées.",
+        "interactionHint": "Choisissez une expérience, attendez que la mesure se stabilise, puis appuyez sur Enregistrer."
+      },
+      "currentDetails": "{{scenario}}. {{reading}} Lignes enregistrées : {{count}}.",
+      "reading": "Référence à {{frequency}} hertz. X vaut {{x}} volts et Y vaut {{y}} volts.",
+      "unlock": "Référence déverrouillée. Les sorties sont invalides pendant le reverrouillage.",
+      "inputOverload": "Surcharge d’entrée. Les échantillons qui dépassent la plage d’entrée sont écrêtés.",
+      "outputOverload": "Surcharge de sortie. La valeur absolue de X dépasse la sensibilité.",
+      "scope": "Entrée avant écrêtage en volts selon le temps en millisecondes. Les pointillés indiquent les seuils d’écrêtage lorsqu’ils sont visibles.",
+      "controls": {
+        "experiment": "Expérience",
+        "newSample": "Nouvel échantillon",
+        "reveal": "Révéler",
+        "hide": "Masquer les valeurs",
+        "scope": "Oscilloscope de l’entrée brute",
+        "response": "Réponse",
+        "table": "Tableau",
+        "export": "Exporter en CSV",
+        "chopperSpeed": "Fréquence du hacheur",
+        "sample": "Échantillon",
+        "noise": "Bruit d’entrée",
+        "strainTrim": "Réglage R",
+        "capacitanceTrim": "Réglage C",
+        "sensitivity": "Sensibilité",
+        "inputRange": "Plage d’entrée",
+        "source": "Source",
+        "frequency": "Fréquence",
+        "phase": "Phase θ",
+        "harmonic": "Harmonique",
+        "timeConstant": "Constante de temps",
+        "slope": "Pente",
+        "autoPhase": "PHASE AUTO",
+        "autoRange": "PLAGE AUTO",
+        "record": "ENREGISTRER",
+        "firstDisplay": "Affichage du canal A",
+        "secondDisplay": "Affichage du canal B",
+        "previous": "Lignes précédentes",
+        "next": "Lignes suivantes",
+        "delete": "Supprimer la ligne enregistrée {{row}}",
+        "knobHelp": "Faites glisser autour du cadran. Utilisez les flèches pour le tourner. Sur les cadrans continus, Maj plus une flèche affine le réglage.",
+        "frequencyHelp": "Le réglage de la référence interne est logarithmique. Page précédente et Page suivante permettent de grands pas. Maintenez Maj avec une flèche pour affiner.",
+        "noiseHelp": "Choisissez un niveau de bruit pour voir quand les crêtes de tension surchargent l’entrée."
+      },
+      "autoPhaseResult": "Phase de référence réglée à {{phase}}. Attendez que la sortie se stabilise.",
+      "inputCleared": "Fin de la surcharge d’entrée.",
+      "outputCleared": "Fin de la surcharge de sortie.",
+      "rowRecorded": "Ligne {{count}} enregistrée dans le cahier.",
+      "sampleRevealed": "Les valeurs cachées sont maintenant visibles dans le cahier.",
+      "responsePlot": "{{quantity}}. Points enregistrés affichés : {{count}}."
+    },
+    "common": {
+      "keyboard": {
+        "actions": "Raccourcis de l’instrument",
+        "knobs": "Boutons rotatifs",
+        "fine": "Affiner le réglage des boutons continus",
+        "coarse": "Tourner les boutons par grands pas",
+        "autoPhase": "Phase automatique",
+        "record": "Enregistrer la mesure",
+        "step": "Appliquer un échelon à l’entrée",
+        "autoPhaseKeys": "Appuyez sur Alt, Maj et A pour régler la phase automatiquement.",
+        "recordKeys": "Appuyez sur Alt, Maj et R pour enregistrer la mesure.",
+        "stepKeys": "Appuyez sur Alt, Maj et S pour appliquer un échelon à l’entrée.",
+        "fineKeys": "Maintenez Maj et appuyez sur une flèche pour affiner le réglage d’un bouton continu.",
+        "coarseKeys": "Appuyez sur Page précédente ou Page suivante pour tourner un bouton par grands pas."
+      },
+      "readout": "{{label}}: {{value}}"
+    }
+  },
+  "preferences": {
+    "mainsFrequency": "Fréquence du secteur"
   }
 }
