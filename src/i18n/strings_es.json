@@ -7,192 +7,6 @@
     "phase": "Detección de fase",
     "lab": "Experimento virtual"
   },
-  "a11y": {
-    "signalAndNoise": {
-      "screenSummary": {
-        "playArea": "El osciloscopio muestra la tensión de entrada. El espectro indica la tensión en cada intervalo de frecuencia.",
-        "controlArea": "Ajusta la señal, el ruido, la duración del registro, el número de promedios y la banda de detección.",
-        "interactionHint": "Muestra la señal oculta y luego alarga el registro o estrecha la banda de detección."
-      },
-      "currentDetails": "La frecuencia de la señal es de {{frequency}} hercios. El valor eficaz de la señal es de {{signal}} voltios y el del ruido de {{noise}} voltios.",
-      "controls": {
-        "amplitude": "Amplitud A",
-        "frequency": "Frecuencia fₛ",
-        "showSignal": "Mostrar señal oculta",
-        "density": "Ruido blanco eₙ",
-        "pink": "Frecuencia de cruce del ruido 1/f",
-        "mains": "Interferencia de la red eléctrica",
-        "record": "Duración del registro",
-        "averages": "Número de promedios",
-        "showBand": "Banda de detección",
-        "bandwidth": "Ancho de banda B",
-        "window": "Ventana temporal",
-        "bandwidthHelp": "Incluye la densidad de ruido blanco y de ruido 1/f a la frecuencia de la señal."
-      },
-      "scope": "Tensión de entrada con disparo, en voltios frente al tiempo en milisegundos.",
-      "spectrum": "Amplitud de entrada en decibelios respecto a un voltio frente a la frecuencia en escala logarítmica.",
-      "scopeClean": "Tensión de entrada y señal oculta, en voltios frente al tiempo en milisegundos, con disparo.",
-      "spectrumBand": "Amplitud de entrada en decibelios respecto a un voltio frente a la frecuencia logarítmica. La banda de detección está centrada en {{frequency}}."
-    },
-    "mixing": {
-      "screenSummary": {
-        "playArea": "Cuatro gráficas alineadas muestran la entrada, la señal de referencia, el producto y la salida filtrada. El registro temporal muestra la evolución de X.",
-        "controlArea": "Ajusta la fase, la frecuencia o la forma de onda de la señal de referencia y el filtro pasa bajos.",
-        "interactionHint": "Desbloquea la referencia y cambia su frecuencia un hercio para observar un batido en X."
-      },
-      "currentDetails": "La señal de referencia está a {{frequency}} hercios con una fase de {{phase}} grados. X indica {{output}} voltios.",
-      "controls": {
-        "amplitude": "Amplitud A",
-        "lock": "Sincronizar la referencia con la señal",
-        "refFrequency": "Referencia fᵣ",
-        "phase": "Fase θ",
-        "waveform": "Forma de onda",
-        "third": "Añadir el tercer armónico a la señal",
-        "mixNoise": "Añadir ruido",
-        "showSpectra": "Mostrar espectros",
-        "timeConstant": "Constante de tiempo τ",
-        "slope": "Pendiente del filtro",
-        "window": "Ventana temporal"
-      },
-      "strip": "Diez segundos de salida filtrada X en voltios. Las muestras más recientes aparecen a la derecha.",
-      "scope": "Forma de onda de {{stage}}. Las cuatro gráficas comparten el eje temporal.",
-      "spectrum": "Espectro de {{stage}}. Las cuatro gráficas comparten el eje de frecuencias.",
-      "probes": {
-        "input": "Medir la señal más el ruido",
-        "reference": "Medir la señal de referencia",
-        "product": "Medir el producto del mezclador",
-        "filter": "Medir la salida del filtro pasa bajos",
-        "output": "Medir X",
-        "quadrature": "Medir Y"
-      }
-    },
-    "filtering": {
-      "screenSummary": {
-        "playArea": "El registro temporal y el histograma comparten un eje de tensión. Debajo, compara la ganancia del filtro y el ruido medido.",
-        "controlArea": "Ajusta el filtro, la amplitud y el ruido. Aplica un escalón o registra una medición.",
-        "interactionHint": "Multiplica por diez la constante de tiempo. Compara la dispersión del ruido y el tiempo de establecimiento. Registra varios ajustes para trazar una curva de ruido."
-      },
-      "currentDetails": "X indica {{x}} milivoltios. {{noise}} Constante de tiempo de {{tau}} milisegundos, pendiente de {{slope}} decibelios por octava. Mediciones registradas: {{count}}.",
-      "strip": "Historial de X. La banda sombreada representa la media medida más o menos una desviación estándar. La línea discontinua indica la media prevista, con dos líneas finas a una desviación estándar prevista.",
-      "histogram": "Distribución del ruido en torno al valor medio de X. Las barras horizontales muestran el porcentaje de muestras por intervalo de tensión. Una curva gaussiana muestra la distribución prevista.",
-      "bode": "Ganancia del filtro en decibelios frente a la frecuencia logarítmica. Se marca el punto de media potencia. En el recuadro con ejes lineales, un rectángulo de altura uno tiene la misma área que la respuesta de potencia.",
-      "scaling": "Desviación estándar medida frente a la constante de tiempo en ejes logarítmicos. Cada curva indica el ruido previsto para un orden del filtro.",
-      "controls": {
-        "timeConstant": "Constante de tiempo τ",
-        "slope": "Pendiente del filtro",
-        "amplitude": "Amplitud A de la señal",
-        "density": "Densidad de ruido blanco eₙ",
-        "step": "Aplicar un escalón de cero a la amplitud elegida",
-        "record": "Registrar la desviación estándar medida",
-        "clear": "Borrar las mediciones registradas",
-        "window": "Ventana temporal de la salida filtrada",
-        "speedHelp": "El modo rápido hace avanzar la simulación diez veces más rápido."
-      },
-      "measuredNoise": "El ruido medido es de {{sigma}} milivoltios.",
-      "predictedNoise": "El ruido previsto es de {{sigma}} milivoltios.",
-      "stepSettled": "La respuesta al escalón alcanzó el tiempo de establecimiento al 99 por ciento.",
-      "sigmaRecorded": "Se registró una desviación estándar de {{sigma}}."
-    },
-    "phase": {
-      "screenSummary": {
-        "playArea": "El diagrama fasorial y el registro temporal muestran la señal detectada.",
-        "controlArea": "Ajusta la señal, la fase de referencia, la diferencia de frecuencia y el filtro. Elige la detección monofásica o bifásica.",
-        "interactionHint": "Ajusta la fase de referencia hasta que X se acerque a cero y selecciona Fase automática. En modo bifásico, observa la magnitud al girar el mando."
-      },
-      "currentDetails": "Modo bifásico. X vale {{x}} milivoltios, Y vale {{y}} milivoltios, la magnitud es {{r}} milivoltios y el ángulo es {{theta}} grados.",
-      "singleDetails": "Modo monofásico. X vale {{x}} milivoltios.",
-      "plane": "Los ejes de tensión tienen la misma escala. La estela se desvanece en tres segundos. En modo bifásico, la flecha y sus proyecciones indican la magnitud, la fase y las componentes.",
-      "strip": "Historial de X, Y y la magnitud en voltios frente al tiempo.",
-      "controls": {
-        "showFrame": "Mostrar el marco de la señal",
-        "signalPhase": "Fase φ de la señal",
-        "referencePhase": "Fase θ de referencia",
-        "knobHelp": "Las flechas giran un grado. Av Pág y Re Pág giran quince grados.",
-        "autoPhase": "Fase automática",
-        "hidePhase": "Ocultar y elegir al azar la fase de la señal",
-        "amplitude": "Amplitud A de la señal",
-        "detune": "Diferencia de frecuencia, frecuencia de la señal menos frecuencia de referencia",
-        "density": "Densidad de ruido blanco eₙ",
-        "timeConstant": "Constante de tiempo τ",
-        "slope": "Pendiente del filtro",
-        "single": "Detección monofásica",
-        "dual": "Detección bifásica"
-      },
-      "autoPhaseResult": "Fase de referencia ajustada a {{phase}}. Y indica {{y}}.",
-      "stripSingle": "Historial de la salida en fase X en voltios."
-    },
-    "lab": {
-      "screenSummary": {
-        "playArea": "Un amplificador de detección sincrónica mide la señal de uno de tres experimentos. Un osciloscopio muestra la entrada sin procesar y un cuaderno guarda las mediciones.",
-        "controlArea": "Ajusta el amplificador con los mandos giratorios. Registra una medición, consulta el cuaderno y revela las magnitudes ocultas.",
-        "interactionHint": "Elige un experimento, espera a que la lectura se estabilice y pulsa Registrar."
-      },
-      "currentDetails": "{{scenario}}. {{reading}} Filas registradas: {{count}}.",
-      "reading": "Referencia a {{frequency}} hercios. X vale {{x}} voltios e Y vale {{y}} voltios.",
-      "unlock": "Referencia desbloqueada. Las salidas no son válidas mientras se recupera la sincronización.",
-      "inputOverload": "Sobrecarga de entrada. Se recortan las muestras que exceden el rango de entrada.",
-      "outputOverload": "Sobrecarga de salida. El valor absoluto de X supera la sensibilidad.",
-      "scope": "Entrada sin recortar en voltios frente al tiempo en milisegundos. Las líneas discontinuas indican los umbrales de recorte cuando son visibles.",
-      "controls": {
-        "experiment": "Experimento",
-        "newSample": "Nueva muestra",
-        "reveal": "Revelar",
-        "hide": "Ocultar valores",
-        "scope": "Osciloscopio de entrada",
-        "response": "Respuesta",
-        "table": "Tabla",
-        "export": "Exportar CSV",
-        "chopperSpeed": "Frecuencia del chopper",
-        "sample": "Muestra",
-        "noise": "Ruido de entrada",
-        "strainTrim": "Ajuste R",
-        "capacitanceTrim": "Ajuste C",
-        "sensitivity": "Sensibilidad",
-        "inputRange": "Rango de entrada",
-        "source": "Fuente",
-        "frequency": "Frecuencia",
-        "phase": "Fase θ",
-        "harmonic": "Armónico",
-        "timeConstant": "Constante de tiempo",
-        "slope": "Pendiente",
-        "autoPhase": "FASE AUTO",
-        "autoRange": "RANGO AUTO",
-        "record": "REGISTRAR",
-        "firstDisplay": "Pantalla del canal A",
-        "secondDisplay": "Pantalla del canal B",
-        "previous": "Filas anteriores",
-        "next": "Filas siguientes",
-        "delete": "Eliminar la fila registrada {{row}}",
-        "knobHelp": "Arrastra alrededor del dial. Usa las flechas para girarlo. En diales continuos, Mayús más una flecha permite un ajuste fino.",
-        "frequencyHelp": "El ajuste de la referencia interna es logarítmico. Av Pág y Re Pág permiten pasos grandes. Mantén Mayús mientras pulsas una flecha para un ajuste fino.",
-        "noiseHelp": "Elige un nivel de ruido para ver cuándo los picos de tensión sobrecargan la entrada."
-      },
-      "autoPhaseResult": "Fase de referencia ajustada a {{phase}}. Espera a que la salida se estabilice.",
-      "inputCleared": "Fin de la sobrecarga de entrada.",
-      "outputCleared": "Fin de la sobrecarga de salida.",
-      "rowRecorded": "Fila {{count}} registrada en el cuaderno.",
-      "sampleRevealed": "Los valores ocultos ya aparecen en el cuaderno.",
-      "responsePlot": "{{quantity}}. Puntos registrados que se muestran: {{count}}."
-    },
-    "keyboard": {
-      "actions": "Atajos del instrumento",
-      "knobs": "Mandos giratorios",
-      "fine": "Ajustar los mandos continuos en pasos finos",
-      "coarse": "Girar los mandos en pasos grandes",
-      "autoPhase": "Fase automática",
-      "record": "Registrar la medición",
-      "step": "Aplicar un escalón a la entrada",
-      "autoPhaseKeys": "Pulsa Alt, Mayús y A para ajustar automáticamente la fase.",
-      "recordKeys": "Pulsa Alt, Mayús y R para registrar la medición.",
-      "stepKeys": "Pulsa Alt, Mayús y S para aplicar un escalón a la entrada.",
-      "fineKeys": "Mantén Mayús y pulsa una flecha para ajustar un mando continuo en pasos finos.",
-      "coarseKeys": "Pulsa Av Pág o Re Pág para girar un mando en pasos grandes."
-    },
-    "readout": "{{label}}: {{value}}"
-  },
-  "preferences": {
-    "mainsFrequency": "Frecuencia de la red eléctrica"
-  },
   "charts": {
     "scope": "Forma de onda de entrada",
     "spectrum": "Espectro de entrada",
@@ -461,5 +275,193 @@
     "rcReveal": "La estimación utiliza los puntos registrados alrededor de −45°, una vez corregida la fase de referencia.",
     "csvFilename": "cuaderno-lock-in.csv",
     "csvClipped": "Entrada recortada"
+  },
+  "a11y": {
+    "signalAndNoise": {
+      "screenSummary": {
+        "playArea": "El osciloscopio muestra la tensión de entrada. El espectro indica la tensión en cada intervalo de frecuencia.",
+        "controlArea": "Ajusta la señal, el ruido, la duración del registro, el número de promedios y la banda de detección.",
+        "interactionHint": "Muestra la señal oculta y luego alarga el registro o estrecha la banda de detección."
+      },
+      "currentDetails": "La frecuencia de la señal es de {{frequency}} hercios. El valor eficaz de la señal es de {{signal}} voltios y el del ruido de {{noise}} voltios.",
+      "controls": {
+        "amplitude": "Amplitud A",
+        "frequency": "Frecuencia fₛ",
+        "showSignal": "Mostrar señal oculta",
+        "density": "Ruido blanco eₙ",
+        "pink": "Frecuencia de cruce del ruido 1/f",
+        "mains": "Interferencia de la red eléctrica",
+        "record": "Duración del registro",
+        "averages": "Número de promedios",
+        "showBand": "Banda de detección",
+        "bandwidth": "Ancho de banda B",
+        "window": "Ventana temporal",
+        "bandwidthHelp": "Incluye la densidad de ruido blanco y de ruido 1/f a la frecuencia de la señal."
+      },
+      "scope": "Tensión de entrada con disparo, en voltios frente al tiempo en milisegundos.",
+      "spectrum": "Amplitud de entrada en decibelios respecto a un voltio frente a la frecuencia en escala logarítmica.",
+      "scopeClean": "Tensión de entrada y señal oculta, en voltios frente al tiempo en milisegundos, con disparo.",
+      "spectrumBand": "Amplitud de entrada en decibelios respecto a un voltio frente a la frecuencia logarítmica. La banda de detección está centrada en {{frequency}}."
+    },
+    "mixing": {
+      "screenSummary": {
+        "playArea": "Cuatro gráficas alineadas muestran la entrada, la señal de referencia, el producto y la salida filtrada. El registro temporal muestra la evolución de X.",
+        "controlArea": "Ajusta la fase, la frecuencia o la forma de onda de la señal de referencia y el filtro pasa bajos.",
+        "interactionHint": "Desbloquea la referencia y cambia su frecuencia un hercio para observar un batido en X."
+      },
+      "currentDetails": "La señal de referencia está a {{frequency}} hercios con una fase de {{phase}} grados. X indica {{output}} voltios.",
+      "controls": {
+        "amplitude": "Amplitud A",
+        "lock": "Sincronizar la referencia con la señal",
+        "refFrequency": "Referencia fᵣ",
+        "phase": "Fase θ",
+        "waveform": "Forma de onda",
+        "third": "Añadir el tercer armónico a la señal",
+        "mixNoise": "Añadir ruido",
+        "showSpectra": "Mostrar espectros",
+        "timeConstant": "Constante de tiempo τ",
+        "slope": "Pendiente del filtro",
+        "window": "Ventana temporal"
+      },
+      "strip": "Diez segundos de salida filtrada X en voltios. Las muestras más recientes aparecen a la derecha.",
+      "scope": "Forma de onda de {{stage}}. Las cuatro gráficas comparten el eje temporal.",
+      "spectrum": "Espectro de {{stage}}. Las cuatro gráficas comparten el eje de frecuencias.",
+      "probes": {
+        "input": "Medir la señal más el ruido",
+        "reference": "Medir la señal de referencia",
+        "product": "Medir el producto del mezclador",
+        "filter": "Medir la salida del filtro pasa bajos",
+        "output": "Medir X",
+        "quadrature": "Medir Y"
+      }
+    },
+    "filtering": {
+      "screenSummary": {
+        "playArea": "El registro temporal y el histograma comparten un eje de tensión. Debajo, compara la ganancia del filtro y el ruido medido.",
+        "controlArea": "Ajusta el filtro, la amplitud y el ruido. Aplica un escalón o registra una medición.",
+        "interactionHint": "Multiplica por diez la constante de tiempo. Compara la dispersión del ruido y el tiempo de establecimiento. Registra varios ajustes para trazar una curva de ruido."
+      },
+      "currentDetails": "X indica {{x}} milivoltios. {{noise}} Constante de tiempo de {{tau}} milisegundos, pendiente de {{slope}} decibelios por octava. Mediciones registradas: {{count}}.",
+      "strip": "Historial de X. La banda sombreada representa la media medida más o menos una desviación estándar. La línea discontinua indica la media prevista, con dos líneas finas a una desviación estándar prevista.",
+      "histogram": "Distribución del ruido en torno al valor medio de X. Las barras horizontales muestran el porcentaje de muestras por intervalo de tensión. Una curva gaussiana muestra la distribución prevista.",
+      "bode": "Ganancia del filtro en decibelios frente a la frecuencia logarítmica. Se marca el punto de media potencia. En el recuadro con ejes lineales, un rectángulo de altura uno tiene la misma área que la respuesta de potencia.",
+      "scaling": "Desviación estándar medida frente a la constante de tiempo en ejes logarítmicos. Cada curva indica el ruido previsto para un orden del filtro.",
+      "controls": {
+        "timeConstant": "Constante de tiempo τ",
+        "slope": "Pendiente del filtro",
+        "amplitude": "Amplitud A de la señal",
+        "density": "Densidad de ruido blanco eₙ",
+        "step": "Aplicar un escalón de cero a la amplitud elegida",
+        "record": "Registrar la desviación estándar medida",
+        "clear": "Borrar las mediciones registradas",
+        "window": "Ventana temporal de la salida filtrada",
+        "speedHelp": "El modo rápido hace avanzar la simulación diez veces más rápido."
+      },
+      "measuredNoise": "El ruido medido es de {{sigma}} milivoltios.",
+      "predictedNoise": "El ruido previsto es de {{sigma}} milivoltios.",
+      "stepSettled": "La respuesta al escalón alcanzó el tiempo de establecimiento al 99 por ciento.",
+      "sigmaRecorded": "Se registró una desviación estándar de {{sigma}}."
+    },
+    "phase": {
+      "screenSummary": {
+        "playArea": "El diagrama fasorial y el registro temporal muestran la señal detectada.",
+        "controlArea": "Ajusta la señal, la fase de referencia, la diferencia de frecuencia y el filtro. Elige la detección monofásica o bifásica.",
+        "interactionHint": "Ajusta la fase de referencia hasta que X se acerque a cero y selecciona Fase automática. En modo bifásico, observa la magnitud al girar el mando."
+      },
+      "currentDetails": "Modo bifásico. X vale {{x}} milivoltios, Y vale {{y}} milivoltios, la magnitud es {{r}} milivoltios y el ángulo es {{theta}} grados.",
+      "singleDetails": "Modo monofásico. X vale {{x}} milivoltios.",
+      "plane": "Los ejes de tensión tienen la misma escala. La estela se desvanece en tres segundos. En modo bifásico, la flecha y sus proyecciones indican la magnitud, la fase y las componentes.",
+      "strip": "Historial de X, Y y la magnitud en voltios frente al tiempo.",
+      "controls": {
+        "showFrame": "Mostrar el marco de la señal",
+        "signalPhase": "Fase φ de la señal",
+        "referencePhase": "Fase θ de referencia",
+        "knobHelp": "Las flechas giran un grado. Av Pág y Re Pág giran quince grados.",
+        "autoPhase": "Fase automática",
+        "hidePhase": "Ocultar y elegir al azar la fase de la señal",
+        "amplitude": "Amplitud A de la señal",
+        "detune": "Diferencia de frecuencia, frecuencia de la señal menos frecuencia de referencia",
+        "density": "Densidad de ruido blanco eₙ",
+        "timeConstant": "Constante de tiempo τ",
+        "slope": "Pendiente del filtro",
+        "single": "Detección monofásica",
+        "dual": "Detección bifásica"
+      },
+      "autoPhaseResult": "Fase de referencia ajustada a {{phase}}. Y indica {{y}}.",
+      "stripSingle": "Historial de la salida en fase X en voltios."
+    },
+    "lab": {
+      "screenSummary": {
+        "playArea": "Un amplificador de detección sincrónica mide la señal de uno de tres experimentos. Un osciloscopio muestra la entrada sin procesar y un cuaderno guarda las mediciones.",
+        "controlArea": "Ajusta el amplificador con los mandos giratorios. Registra una medición, consulta el cuaderno y revela las magnitudes ocultas.",
+        "interactionHint": "Elige un experimento, espera a que la lectura se estabilice y pulsa Registrar."
+      },
+      "currentDetails": "{{scenario}}. {{reading}} Filas registradas: {{count}}.",
+      "reading": "Referencia a {{frequency}} hercios. X vale {{x}} voltios e Y vale {{y}} voltios.",
+      "unlock": "Referencia desbloqueada. Las salidas no son válidas mientras se recupera la sincronización.",
+      "inputOverload": "Sobrecarga de entrada. Se recortan las muestras que exceden el rango de entrada.",
+      "outputOverload": "Sobrecarga de salida. El valor absoluto de X supera la sensibilidad.",
+      "scope": "Entrada sin recortar en voltios frente al tiempo en milisegundos. Las líneas discontinuas indican los umbrales de recorte cuando son visibles.",
+      "controls": {
+        "experiment": "Experimento",
+        "newSample": "Nueva muestra",
+        "reveal": "Revelar",
+        "hide": "Ocultar valores",
+        "scope": "Osciloscopio de entrada",
+        "response": "Respuesta",
+        "table": "Tabla",
+        "export": "Exportar CSV",
+        "chopperSpeed": "Frecuencia del chopper",
+        "sample": "Muestra",
+        "noise": "Ruido de entrada",
+        "strainTrim": "Ajuste R",
+        "capacitanceTrim": "Ajuste C",
+        "sensitivity": "Sensibilidad",
+        "inputRange": "Rango de entrada",
+        "source": "Fuente",
+        "frequency": "Frecuencia",
+        "phase": "Fase θ",
+        "harmonic": "Armónico",
+        "timeConstant": "Constante de tiempo",
+        "slope": "Pendiente",
+        "autoPhase": "FASE AUTO",
+        "autoRange": "RANGO AUTO",
+        "record": "REGISTRAR",
+        "firstDisplay": "Pantalla del canal A",
+        "secondDisplay": "Pantalla del canal B",
+        "previous": "Filas anteriores",
+        "next": "Filas siguientes",
+        "delete": "Eliminar la fila registrada {{row}}",
+        "knobHelp": "Arrastra alrededor del dial. Usa las flechas para girarlo. En diales continuos, Mayús más una flecha permite un ajuste fino.",
+        "frequencyHelp": "El ajuste de la referencia interna es logarítmico. Av Pág y Re Pág permiten pasos grandes. Mantén Mayús mientras pulsas una flecha para un ajuste fino.",
+        "noiseHelp": "Elige un nivel de ruido para ver cuándo los picos de tensión sobrecargan la entrada."
+      },
+      "autoPhaseResult": "Fase de referencia ajustada a {{phase}}. Espera a que la salida se estabilice.",
+      "inputCleared": "Fin de la sobrecarga de entrada.",
+      "outputCleared": "Fin de la sobrecarga de salida.",
+      "rowRecorded": "Fila {{count}} registrada en el cuaderno.",
+      "sampleRevealed": "Los valores ocultos ya aparecen en el cuaderno.",
+      "responsePlot": "{{quantity}}. Puntos registrados que se muestran: {{count}}."
+    },
+    "common": {
+      "keyboard": {
+        "actions": "Atajos del instrumento",
+        "knobs": "Mandos giratorios",
+        "fine": "Ajustar los mandos continuos en pasos finos",
+        "coarse": "Girar los mandos en pasos grandes",
+        "autoPhase": "Fase automática",
+        "record": "Registrar la medición",
+        "step": "Aplicar un escalón a la entrada",
+        "autoPhaseKeys": "Pulsa Alt, Mayús y A para ajustar automáticamente la fase.",
+        "recordKeys": "Pulsa Alt, Mayús y R para registrar la medición.",
+        "stepKeys": "Pulsa Alt, Mayús y S para aplicar un escalón a la entrada.",
+        "fineKeys": "Mantén Mayús y pulsa una flecha para ajustar un mando continuo en pasos finos.",
+        "coarseKeys": "Pulsa Av Pág o Re Pág para girar un mando en pasos grandes."
+      },
+      "readout": "{{label}}: {{value}}"
+    }
+  },
+  "preferences": {
+    "mainsFrequency": "Frecuencia de la red eléctrica"
   }
 }
