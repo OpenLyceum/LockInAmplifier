@@ -1,6 +1,12 @@
-# Model
+# Lock-In Amplifier — Model
 
-The instrument measures a component of an input voltage that is coherent with a reference. Signal and Noise shows the voltage and its spectrum. Mixing exposes the product and its sum and difference frequencies. Filtering compares noise rejection with settling time. Phase Detection shows the signed quadratures. The Lab uses the same detector to measure three unknowns.
+Educator-facing description of phase-sensitive detection, filtering, noise and the three virtual
+experiments. Architecture and sampling details are in
+[implementation-notes.md](./implementation-notes.md).
+
+## Overview
+
+The instrument measures a component of an input voltage that is coherent with a reference. **Signal and Noise** shows the voltage and its spectrum. **Mixing** exposes the product and its sum and difference frequencies. **Filtering** compares noise rejection with settling time. **Phase Detection** shows the signed quadratures. **The Lab** uses the same detector to measure three unknowns.
 
 The model uses volts, seconds, hertz, radians, farads, and dimensionless strain. Voltage amplitudes are **peak** unless labeled RMS. For a sine of peak amplitude $A$, the average of $A^2\sin^2$ is $A^2/2$, so $V_{\rm rms}=A/\sqrt{2}$. The reference has gain 2 so a matched peak-amplitude input reads $X=A$. An RMS-calibrated instrument would display $A/\sqrt{2}$ for that input.
 
@@ -49,9 +55,11 @@ The notebook enables Record once the reference has locked and the detector has h
 - **Wheatstone bridge.** Let $R_0$ be a fixed arm, $\delta=2\epsilon$ the strain-induced fractional resistance change, and $Z$ the parallel combination of $R_0(1+\delta)$ and stray capacitance $C_s$. The complex divider is $Z/(Z+R_0)=[1+1/(1+\delta)+j\omega R_0C_s]^{-1}$. The output phasor is $V_{ex}[Z/(Z+R_0)-Z_t/(Z_t+R_0)]$, where the trim arm substitutes $\delta_t,C_t$. Expanding near zero gives $(\delta-\delta_t)/4-j\omega R_0(C_s-C_t)/4$. A resistive reading near zero trim estimates $\delta\approx4X/V_{ex}$ at $\theta=0$. Nulling both quadratures makes the trim settings measure the hidden arm directly. Strain is drawn from 100–1,000 µε and capacitance from 5–50 pF.
 - **RC low-pass.** The capacitor divider gives $H=(1+j\omega RC)^{-1}=(1-jf/f_c)/(1+(f/f_c)^2)$, where $f_c=(2\pi RC)^{-1}$. At $f=f_c$, the magnitude is $1/\sqrt{2}$ and phase is −45°. The cutoff is drawn from 80–2,000 Hz. With the reference phase removed, the notebook estimates cutoff by interpolating around −45° in log frequency, or from $f/\tan(-\Theta)$ for a single usable phase measurement.
 
-## Approximations and sources
+## Simplifications and assumptions
 
 The multiplier is ideal and the external reference is phase-coherent once a fixed relock interval expires. There are no PLL dynamics. Dynamic reserve is represented by input clipping, an overload hold, and an output sensitivity comparison. The model omits detailed analog gain stages, harmonic distortion, ADC quantization, component tolerances outside the modeled unknowns, and correlations among noise sources. Pink noise is a finite Lorentzian sum. The continuous filter curves describe the underlying RC sections, while the running detector uses discrete updates.
+
+## References
 
 - John H. Scofield, “Frequency-domain description of a lock-in amplifier,” *American Journal of Physics* **62**, 129–133 (1994). Frequency translation, phase-sensitive detection, and noise at baseband.
 - Stanford Research Systems, *SR830 DSP Lock-In Amplifier Operating Manual*, chapter 3. Instrument conventions, time constants, slopes, equivalent noise bandwidth, and settling times.
