@@ -63,9 +63,13 @@ export class ReferenceOscillator {
 
   /** Unshifted fundamental phase in [0, 2π), also used by the Lab excitation and scope trigger. */
   public carrierPhaseAt(t: number): number {
-    return this.followSignalPhase && this.lockedProperty.value
-      ? this.signal.carrierPhaseAt(t)
-      : this.carrier.carrierPhaseAt(t, this.frequencyHz);
+    if (this.followSignalPhase && this.lockedProperty.value) {
+      const phase = this.signal.carrierPhaseAt(t);
+      // Track the signal so that unlocking continues from its current phase.
+      this.carrier.alignCarrier(phase, t);
+      return phase;
+    }
+    return this.carrier.carrierPhaseAt(t, this.frequencyHz);
   }
 
   /** In-phase input to the mixer. */

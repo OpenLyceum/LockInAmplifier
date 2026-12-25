@@ -65,6 +65,12 @@ export class SignalSource {
     return this.dcOffset + this.amplitude * value;
   }
 
+  /** Continue from the given carrier phase in radians at t seconds. */
+  public alignCarrier(phase: number, t: number): void {
+    this.carrierPhase = phase;
+    this.lastTime = t;
+  }
+
   /** Rewind the carrier to the specified time with phase zero. */
   public reset(t = 0): void {
     this.lastTime = t;

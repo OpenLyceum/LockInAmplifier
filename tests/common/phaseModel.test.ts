@@ -38,4 +38,29 @@ describe("PhaseDetectionModel", () => {
     expect(Math.abs(model.timer.timeProperty.value - start - 1)).toBeLessThanOrEqual(0.05);
     model.dispose();
   });
+
+  it("restores Θ = φ − θ when the detune returns to zero", () => {
+    const model = new PhaseDetectionModel();
+    model.densityProperty.value = 0;
+    advance(model, 0.5);
+    model.detuneProperty.value = 1;
+    advance(model, 0.3);
+    model.detuneProperty.value = 0;
+    advance(model, 1);
+    expect(Math.abs(model.thetaProperty.value - model.signalPhaseProperty.value)).toBeLessThan(0.01);
+    expect(model.signalFrameAngleProperty.value).toBeCloseTo(model.signalPhaseProperty.value, 10);
+    model.dispose();
+  });
+
+  it("ignores Auto Phase in single mode, where Y is not measured", () => {
+    const model = new PhaseDetectionModel();
+    advance(model, 0.5);
+    model.modeProperty.value = "single";
+    model.autoPhase();
+    expect(model.referencePhaseProperty.value).toBe(0);
+    model.modeProperty.value = "dual";
+    model.autoPhase();
+    expect(model.referencePhaseProperty.value).not.toBe(0);
+    model.dispose();
+  });
 });

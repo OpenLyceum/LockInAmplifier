@@ -49,4 +49,32 @@ describe("MixingModel", () => {
     expect(model.productMean).toBe(0);
     model.dispose();
   });
+
+  it.each([0.25, 0.5, 0.75])("reads A cos θ again after %s s unlocked at 101 Hz", (seconds) => {
+    const model = new MixingModel();
+    model.step(0.25);
+    model.lockedProperty.value = false;
+    model.referenceFrequencyProperty.value = 101;
+    for (let time = 0; time < seconds; time += 0.25) {
+      model.step(0.25);
+    }
+    model.lockedProperty.value = true;
+    for (let quarter = 0; quarter < 4; quarter++) {
+      model.step(0.25);
+    }
+    expect(model.productMean).toBeCloseTo(MIXING_SETTINGS.AMPLITUDE, 3);
+    expect(Math.abs(model.outputProperty.value - MIXING_SETTINGS.AMPLITUDE)).toBeLessThan(0.03);
+    model.dispose();
+  });
+
+  it("keeps the reference phase continuous when it is unlocked", () => {
+    const model = new MixingModel();
+    model.step(0.123);
+    model.lockedProperty.value = false;
+    for (let quarter = 0; quarter < 4; quarter++) {
+      model.step(0.25);
+    }
+    expect(model.productMean).toBeCloseTo(MIXING_SETTINGS.AMPLITUDE, 3);
+    model.dispose();
+  });
 });

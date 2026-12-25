@@ -64,7 +64,7 @@ export class PhaseDetectionModel implements TModel {
 
   private readonly clock = new SampleClock();
   private readonly source = new SignalSource({ amplitude: settings.AMPLITUDE, phase: settings.SIGNAL_PHASE });
-  private readonly reference = new ReferenceOscillator(this.source, { locked: false });
+  private readonly reference = new ReferenceOscillator(this.source, { followSignalPhase: true });
   private readonly noise: NoiseSource;
   private readonly phaseRandom = new Random({ seed: settings.HIDDEN_PHASE_SEED });
   private readonly xDecimator = new Decimator();
@@ -86,6 +86,12 @@ export class PhaseDetectionModel implements TModel {
     });
     this.detuneProperty.link((detune) => {
       this.reference.frequency = SOURCE_SETTINGS.DEFAULT_FREQUENCY - detune;
+      // Zero detune relocks the reference and clears the carrier offset that detuning built up.
+      this.reference.lockedProperty.value = detune === 0;
+      if (detune === 0) {
+        this.relativeCarrierAngle = 0;
+        this.publishOutput();
+      }
     });
     this.densityProperty.link((density) => {
       this.noise.whiteDensity = density;
@@ -127,7 +133,11 @@ export class PhaseDetectionModel implements TModel {
     );
   }
 
+  /** Align the reference with the output phasor. The angle needs Y, so single mode has no Auto Phase. */
   public autoPhase(): void {
+    if (this.modeProperty.value === PhaseMode.SINGLE) {
+      return;
+    }
     this.referencePhaseProperty.value = wrapAngle(this.detector.autoPhase());
   }
 

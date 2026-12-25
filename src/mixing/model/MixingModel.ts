@@ -37,7 +37,10 @@ export class MixingModel implements TModel {
   private readonly clock = new SampleClock();
   private readonly signal = new SignalSource();
   private readonly noise: NoiseSource;
-  private readonly reference = new ReferenceOscillator(this.signal, { frequency: settings.FREQUENCY });
+  private readonly reference = new ReferenceOscillator(this.signal, {
+    frequency: settings.FREQUENCY,
+    followSignalPhase: true,
+  });
   private readonly filters = {
     1: new Demodulator({ phaseOnly: true, order: 1 }),
     2: new Demodulator({ phaseOnly: true, order: 2 }),
