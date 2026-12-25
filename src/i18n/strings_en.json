@@ -125,10 +125,10 @@
     "predicted": "Predicted noise σₓ",
     "measured": "Measured noise σₓ",
     "snr": "Output SNR (A / σₓ)",
-    "recordCount": "Recorded measurements: {{count}}",
+    "recordCount": "Recorded measurements: {{count}} (bars: ±1 standard error)",
     "collecting": "Collecting… {{percent}} %",
     "tradeoff": "10× longer τ gives √10× less noise and 10× slower settling. A steeper slope also reduces noise and slows settling.",
-    "measuredKey": "Shaded band: measured mean ± σ",
+    "measuredKey": "Shaded band: A ± measured σ",
     "predictedKey": "Guide lines: predicted A and A ± σ"
   },
   "phase": {
@@ -252,12 +252,12 @@
     "headerY": "Y (V)",
     "headerR": "R (V)",
     "headerTheta": "Θ (°)",
-    "headerTrimR": "δₜ (µε)",
+    "headerTrimR": "εₜ (µε)",
     "headerTrimC": "C (pF)",
     "headerHarmonic": "n",
     "frequencyAxis": "fᵣ (Hz, log)",
     "responseR": "R vs. frequency",
-    "responseTheta": "Θ vs. frequency",
+    "responseTheta": "Θ + θ vs. frequency",
     "responseWaiting": "Record points at several frequencies.",
     "truth": "Hidden value",
     "estimate": "From notebook",
@@ -269,12 +269,20 @@
     "cutoff": "Cutoff f꜀",
     "lightHint": "Tune the chopper close to twice the mains frequency and set τ to 30 ms to see beats. At 2f the chopped LED contributes zero.",
     "bridgeHint": "At θ = 0, strain appears in X and stray capacitance mainly in Y. Use low noise and adjust both trims to null the bridge.",
-    "rcHint": "Sweep fᵣ and record each settled point. On the response plot, Θ = −45° at the cutoff when θ = 0.",
+    "rcHint": "Sweep fᵣ and record each settled point. On the response plot, Θ + θ = −45° at the cutoff.",
     "lightReveal": "Divide the 1f amplitude by 2/π for absolute light levels. This factor cancels in sample-to-open-beam ratios.",
     "bridgeReveal": "The closest-to-null row estimates strain and stray C from the trim settings. A null is more precise than reading X and Y directly.",
-    "rcReveal": "The estimate uses the recorded points around −45° with the reference phase removed.",
+    "rcReveal": "Each recorded point gives f꜀ = fᵣ / tan(−Θ) with the reference phase removed. In the average, points near −45° count most.",
     "csvFilename": "lock-in-lab.csv",
-    "csvClipped": "Input clipped"
+    "csvClipped": "Input clipped",
+    "responseThetaUnit": "Θ + θ (°)",
+    "columnFrequency": "Reference frequency (Hz)",
+    "columnPhase": "Reference phase (degrees)",
+    "columnTheta": "Output angle (degrees)",
+    "columnTrimR": "R-trim (microstrain)",
+    "columnTrimC": "C-trim (pF)",
+    "overRange": "OVER",
+    "settling": "Settling… {{seconds}} s"
   },
   "a11y": {
     "signalAndNoise": {
@@ -342,10 +350,10 @@
         "interactionHint": "Increase the time constant tenfold. Compare the noise band and settling time. Record several settings to trace a noise curve."
       },
       "currentDetails": "X reads {{x}} millivolts. {{noise}} Time constant {{tau}} milliseconds, {{slope}} decibels per octave. Recorded measurements: {{count}}.",
-      "strip": "History of X. Shading represents measured mean plus or minus one standard deviation. A dashed line shows the predicted mean, with thin lines at one predicted standard deviation on each side.",
+      "strip": "History of X. Shading represents the signal amplitude plus or minus the measured standard deviation, over the time measured so far. A dashed line shows the predicted mean, with thin lines at one predicted standard deviation on each side.",
       "histogram": "Distribution of noise around the mean X level. Horizontal bars show the percentage of samples in voltage bins. A Gaussian curve shows the predicted distribution.",
       "bode": "Filter gain in decibels against log frequency. The half-power point is marked. The inset shows a unit-height bandwidth rectangle with the same area as the power response on linear axes.",
-      "scaling": "Measured standard deviation against time constant on log axes. Each colored line predicts the noise for one filter order.",
+      "scaling": "Measured standard deviation against time constant on log axes. Vertical bars show plus or minus one standard error. Each colored line predicts the noise for one filter order.",
       "controls": {
         "timeConstant": "Time constant τ",
         "slope": "Filter slope",
@@ -360,7 +368,7 @@
       "measuredNoise": "Measured noise is {{sigma}} millivolts.",
       "predictedNoise": "Predicted noise is {{sigma}} millivolts.",
       "stepSettled": "The step response has reached its 99 percent settling time.",
-      "sigmaRecorded": "Recorded a standard deviation of {{sigma}}."
+      "sigmaRecorded": "Recorded a standard deviation of {{sigma}}, plus or minus {{error}}."
     },
     "phase": {
       "screenSummary": {
@@ -385,7 +393,8 @@
         "timeConstant": "Time constant τ",
         "slope": "Filter slope",
         "single": "Single-phase detection",
-        "dual": "Dual-phase detection"
+        "dual": "Dual-phase detection",
+        "autoPhaseHelp": "Available in dual mode, because it needs Y."
       },
       "autoPhaseResult": "Reference phase set to {{phase}}. Y reads {{y}}.",
       "stripSingle": "History of the in-phase output X in volts."
@@ -400,7 +409,7 @@
       "reading": "Reference {{frequency}} hertz. X {{x}} volts and Y {{y}} volts.",
       "unlock": "Reference unlocked. Outputs are invalid during relock.",
       "inputOverload": "Input overload. Samples above the input range are clipped.",
-      "outputOverload": "Output overload. The magnitude of X exceeds sensitivity.",
+      "outputOverload": "Output overload. A displayed voltage exceeds the sensitivity.",
       "scope": "Unclipped input in volts against milliseconds. Dashed lines show the clipping thresholds when they fit the plot.",
       "controls": {
         "experiment": "Experiment",
@@ -441,7 +450,19 @@
       "outputCleared": "Output overload cleared.",
       "rowRecorded": "Row {{count}} recorded in the notebook.",
       "sampleRevealed": "The hidden values are now shown in the notebook.",
-      "responsePlot": "{{quantity}}. Recorded points plotted: {{count}}."
+      "responsePlot": "{{quantity}}. Recorded points plotted: {{count}}.",
+      "relocked": "Reference locked again.",
+      "inputOk": "Input is within range.",
+      "referenceOk": "Reference is locked.",
+      "outputOk": "Displayed voltages are within the sensitivity.",
+      "settling": "Settling. Record is available in {{seconds}} seconds.",
+      "settled": "The output has settled.",
+      "firstReading": "Channel A, {{quantity}}: {{value}}",
+      "secondReading": "Channel B, {{quantity}}: {{value}}",
+      "overRange": "above the display range",
+      "noReading": "no valid reading",
+      "rowHeader": "Row",
+      "revealTable": "Hidden values and notebook estimates"
     },
     "common": {
       "keyboard": {

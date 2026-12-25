@@ -28,7 +28,7 @@ describe("FilteringModel", () => {
     model.orderProperty.value = 1;
     model.timeConstantProperty.value = tau;
     const settling = model.settlingTimeProperty.value;
-    const required = Math.max(20 * tau, 5);
+    const required = Math.max(50 * tau, 5);
     const dt = 1 / 60;
     const settleFrames = Math.floor(settling / dt);
     for (let frame = 0; frame < settleFrames; frame++) {
@@ -92,11 +92,49 @@ describe("FilteringModel", () => {
     const sigma = model.measuredSigmaProperty.value;
     expect(sigma).toBeGreaterThan(0);
     model.recordSigma();
-    expect(model.measurementsProperty.value).toEqual([{ tau: 0.1, n: 3, sigma }]);
+    expect(model.measurementsProperty.value).toMatchObject([{ tau: 0.1, n: 3, sigma }]);
     model.timeConstantProperty.value = 0.3;
-    expect(model.measurementsProperty.value).toEqual([{ tau: 0.1, n: 3, sigma }]);
+    expect(model.measurementsProperty.value).toMatchObject([{ tau: 0.1, n: 3, sigma }]);
     model.clearMeasurements();
     expect(model.measurementsProperty.value).toEqual([]);
+    model.dispose();
+  });
+
+  it("measures noise without bias at long time constants and records its standard error", () => {
+    const seeds = 24;
+    const tau = 0.3;
+    const predicted = predictedOutputNoise(0.005, tau, 4);
+    let sumSquares = 0;
+    let within = 0;
+    for (let seed = 1; seed <= seeds; seed++) {
+      const model = new FilteringModel(seed);
+      model.orderProperty.value = 4;
+      model.timeConstantProperty.value = tau;
+      while (model.measurementProgressProperty.value < 1) {
+        model.step(0.25);
+      }
+      model.recordSigma();
+      const { sigma, error } = model.measurementsProperty.value[0] ?? { sigma: NaN, error: NaN };
+      expect(error / sigma).toBeCloseTo(0.207, 2);
+      sumSquares += (sigma / predicted) ** 2;
+      within += Number(Math.abs(sigma - predicted) < 2 * error);
+      model.dispose();
+    }
+    // Averaged over the seeds, the variance ratio has a standard error near 0.08.
+    expect(Math.abs(sumSquares / seeds - 1)).toBeLessThan(0.2);
+    expect(within).toBeGreaterThanOrEqual(20);
+  });
+
+  it("limits the measured band to the collected samples and centers it on the known mean", () => {
+    const model = new FilteringModel();
+    model.step(0.25);
+    model.step(0.25);
+    const { center, sigma, duration } = model.noiseBand;
+    expect(center).toBe(model.amplitudeProperty.value);
+    expect(sigma).toBeGreaterThan(0);
+    expect(duration).toBeCloseTo(0.5 - model.settlingTimeProperty.value, 2);
+    model.updateHistogram();
+    expect((model.histogram.min + model.histogram.max) / 2).toBeCloseTo(center, 12);
     model.dispose();
   });
 

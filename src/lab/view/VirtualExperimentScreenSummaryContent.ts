@@ -16,7 +16,7 @@ export class VirtualExperimentScreenSummaryContent extends ScreenSummaryContent 
         model.timer.timeProperty,
         model.referenceUnlockProperty,
         model.inputOverloadProperty,
-        model.sensitivityProperty,
+        model.outputOverloadProperty,
         ...Object.values(scenarioLabels),
         labA11y.currentDetailsStringProperty,
         labA11y.readingStringProperty,
@@ -44,7 +44,7 @@ export class VirtualExperimentScreenSummaryContent extends ScreenSummaryContent 
         if (model.inputOverloadProperty.value) {
           status.push(labA11y.inputOverloadStringProperty.value);
         }
-        if (!unlocked && Math.abs(x) > model.sensitivityProperty.value) {
+        if (model.outputOverloadProperty.value) {
           status.push(labA11y.outputOverloadStringProperty.value);
         }
         return status.join(" ");

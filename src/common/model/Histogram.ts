@@ -18,13 +18,13 @@ export class Histogram {
     return this.maximum;
   }
 
-  /** Rebuild from the latest statistics window, centered at the mean with width 8σ. */
-  public update(stats: RunningStats, scratch: Float64Array): void {
+  /** Rebuild from the latest statistics window with width 8σ about the center, by default the window mean. */
+  public update(stats: RunningStats, scratch: Float64Array, center: number = stats.mean): void {
     this.bins.fill(0);
     const count = stats.copySamples(scratch);
-    const span = STATISTICS_SETTINGS.HISTOGRAM_SIGMAS * stats.standardDeviation;
-    this.minimum = stats.mean - span;
-    this.maximum = stats.mean + span;
+    const span = STATISTICS_SETTINGS.HISTOGRAM_SIGMAS * stats.rmsDeviationFrom(center);
+    this.minimum = center - span;
+    this.maximum = center + span;
     const width = this.maximum - this.minimum;
     const binCount = this.bins.length;
     if (width === 0) {

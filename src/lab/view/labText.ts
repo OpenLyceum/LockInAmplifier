@@ -43,14 +43,17 @@ export function voltageDetents(values: readonly number[]) {
   });
 }
 
-/** The leading half digit can show 0 or 1, followed by four counts of resolution. */
-export function voltageReadout(value: number, scale: number): string {
+/**
+ * The leading half digit can show 0 or 1, followed by four counts of resolution. Returns null when
+ * the value needs more counts than the display has.
+ */
+export function voltageReadout(value: number, scale: number): string | null {
   const { multiplier, pattern } = voltageUnit(scale);
   const countsPerUnit = settings.DISPLAY_FULL_SCALE_COUNTS / scale;
-  const counts = Math.max(
-    -settings.DISPLAY_MAX_COUNTS,
-    Math.min(settings.DISPLAY_MAX_COUNTS, roundSymmetric(value * countsPerUnit)),
-  );
+  const counts = roundSymmetric(value * countsPerUnit);
+  if (Math.abs(counts) > settings.DISPLAY_MAX_COUNTS) {
+    return null;
+  }
   const decimals = Math.ceil(Math.log10(countsPerUnit / multiplier));
   return formatValue(pattern.value, (counts * multiplier) / countsPerUnit, decimals);
 }

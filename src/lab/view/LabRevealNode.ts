@@ -1,51 +1,23 @@
 /** Hidden quantities alongside estimates derived from the current notebook. */
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
-import { AlignBox, GridBox, RichText, VBox } from "scenerystack/scenery";
+import { AlignBox, GridBox, Node, RichText, VBox } from "scenerystack/scenery";
 import { formatValue, instrumentStrings, instrumentText } from "../../common/view/instrumentText.js";
 import Colors from "../../LockInAmplifierColors.js";
 import { LAB_SETTINGS, LAB_LAYOUT_SETTINGS as layout } from "../../LockInAmplifierConstants.js";
-import type { LabRow, VirtualExperimentModel } from "../model/VirtualExperimentModel.js";
-import { lab, labHeadingFont, labLabelFont, sampleLabels } from "./labText.js";
+import { cutoffEstimate } from "../model/rcAnalysis.js";
+import type { VirtualExperimentModel } from "../model/VirtualExperimentModel.js";
+import { accessibleTable } from "./accessibleTable.js";
+import { lab, labA11y, labHeadingFont, labLabelFont, sampleLabels } from "./labText.js";
 
 const units = instrumentStrings.units;
 const correction = 2 / Math.PI;
+const REVEAL_ROWS = 4;
 const notes = {
   choppedLight: lab.lightRevealStringProperty,
   bridge: lab.bridgeRevealStringProperty,
   rcFilter: lab.rcRevealStringProperty,
 };
-
-function cutoffEstimate(rows: readonly LabRow[]): number {
-  const points = rows
-    .map((row) => ({
-      f: row.frequency,
-      angle: Math.atan2(Math.sin(row.theta + row.phase), Math.cos(row.theta + row.phase)),
-    }))
-    .sort((a, b) => a.f - b.f);
-  const target = -Math.PI / 4;
-  let best = NaN;
-  let narrowest = Infinity;
-  for (let index = 1; index < points.length; index++) {
-    const first = points[index - 1];
-    const second = points[index];
-    if (!(first && second) || first.angle < target || second.angle >= target || first.f === second.f) {
-      continue;
-    }
-    const span = Math.log(second.f / first.f);
-    if (span < narrowest) {
-      best = first.f * Math.exp((span * (target - first.angle)) / (second.angle - first.angle));
-      narrowest = span;
-    }
-  }
-  if (Number.isFinite(best)) {
-    return best;
-  }
-  const closest = points
-    .filter(({ angle }) => angle < 0 && angle > -Math.PI / 2)
-    .sort((a, b) => Math.abs(a.angle - target) - Math.abs(b.angle - target))[0];
-  return closest ? closest.f / Math.tan(-closest.angle) : NaN;
-}
 
 function comparison(model: VirtualExperimentModel): string[][] {
   const scenario = model.scenarioProperty.value;
@@ -108,15 +80,13 @@ export class LabRevealNode extends VBox {
           font: heading ? labHeadingFont : labLabelFont,
           fill: column === 1 ? Colors.labReadoutColorProperty : Colors.textColorProperty,
           maxWidth: columnWidth - layout.INSET,
-          tagName: "span",
-          innerContent: text,
         }),
         { preferredWidth: columnWidth, preferredHeight: layout.TABLE_ROW_HEIGHT, xAlign: "left" },
       );
     const grid = new GridBox({
       rows: [
         headings.map((text, index) => cell(text, index, true)),
-        ...Array.from({ length: 4 }, (_, row) =>
+        ...Array.from({ length: REVEAL_ROWS }, (_, row) =>
           headings.map((_heading, column) =>
             cell(new DerivedProperty([dataProperty], (values) => values[row]?.[column] ?? ""), column, false),
           ),
@@ -133,6 +103,19 @@ export class LabRevealNode extends VBox {
       lineWrap: width,
       accessibleParagraph: noteProperty,
     });
-    super({ visibleProperty: visible, align: "left", spacing: layout.SECTION_GAP, children: [grid, paragraph] });
+    const table = accessibleTable(
+      labA11y.revealTableStringProperty,
+      headings,
+      Array.from(
+        { length: REVEAL_ROWS },
+        (_, row) => new DerivedProperty([dataProperty], (values): readonly string[] => values[row] ?? []),
+      ),
+    );
+    super({
+      visibleProperty: visible,
+      align: "left",
+      spacing: layout.SECTION_GAP,
+      children: [new Node({ children: [grid, table] }), paragraph],
+    });
   }
 }

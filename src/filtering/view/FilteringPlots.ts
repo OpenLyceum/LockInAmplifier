@@ -277,9 +277,11 @@ export class NoiseScalingPlot extends ChartFrame {
       const line = new Path(null, { stroke: color, lineWidth: frameWidth });
       const points = new Path(null, { fill: color });
       this.plot.addChild(line);
+      const errorBars = new Path(null, { stroke: color, lineWidth: CHART_SETTINGS.GUIDE_WIDTH });
+      this.plot.addChild(errorBars);
       this.plot.addChild(points);
-      this.bag.own(line, points);
-      return { order, line, points };
+      this.bag.own(line, errorBars, points);
+      return { order, line, errorBars, points };
     });
     this.plot.addChild(legend);
     this.bag.own(legend);
@@ -291,11 +293,11 @@ export class NoiseScalingPlot extends ChartFrame {
       const measurements = model.measurementsProperty.value;
       const low = Math.min(
         settings.NOISE_DECADES[0],
-        ...measurements.filter(({ sigma }) => sigma > 0).map(({ sigma }) => sigma),
+        ...measurements.filter(({ sigma }) => sigma > 0).map(({ sigma, error }) => sigma - error),
       );
       const high = Math.max(
         Math.max(...settings.NOISE_DECADES),
-        ...measurements.map(({ sigma }) => sigma),
+        ...measurements.map(({ sigma, error }) => sigma + error),
         predictedOutputNoise(density, firstTau, 1),
       );
       const logLow = Math.floor(Math.log10(low));
@@ -312,7 +314,7 @@ export class NoiseScalingPlot extends ChartFrame {
           1000,
         ),
       );
-      for (const { order, line, points } of curves) {
+      for (const { order, line, errorBars, points } of curves) {
         line.shape =
           density > 0
             ? new Shape()
@@ -326,15 +328,17 @@ export class NoiseScalingPlot extends ChartFrame {
                 )
             : null;
         const marks = new Shape();
-        for (const { tau, n, sigma } of measurements) {
+        const bars = new Shape();
+        for (const { tau, n, sigma, error } of measurements) {
           if (n === order && sigma > 0) {
-            marks.circle(
-              this.chartTransform.modelToViewX(Math.log10(tau)),
-              this.chartTransform.modelToViewY(Math.log10(sigma)),
-              settings.MARKER_SIZE,
-            );
+            const markX = this.chartTransform.modelToViewX(Math.log10(tau));
+            bars
+              .moveTo(markX, this.chartTransform.modelToViewY(Math.log10(sigma - error)))
+              .lineTo(markX, this.chartTransform.modelToViewY(Math.log10(sigma + error)));
+            marks.circle(markX, this.chartTransform.modelToViewY(Math.log10(sigma)), settings.MARKER_SIZE);
           }
         }
+        errorBars.shape = bars;
         points.shape = marks;
       }
     };

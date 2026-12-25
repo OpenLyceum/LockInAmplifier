@@ -11,6 +11,7 @@ import {
   enbw,
   type FilterOrder,
   predictedOutputNoise,
+  relativeNoiseError,
   settlingTime,
 } from "../../common/model/LockInMath.js";
 import { LowPassCascade } from "../../common/model/LowPassCascade.js";
@@ -30,7 +31,8 @@ import {
   FILTERING_SETTINGS as settings,
 } from "../../LockInAmplifierConstants.js";
 
-type Measurement = { tau: number; n: FilterOrder; sigma: number };
+/** One recorded noise measurement in volts. The error is one standard error of σ. */
+type Measurement = { tau: number; n: FilterOrder; sigma: number; error: number };
 const { SAMPLE_RATE, STRIP_RATE } = SAMPLING_SETTINGS;
 
 function statsCapacity(tau: number): number {
@@ -128,8 +130,14 @@ export class FilteringModel implements TModel {
     });
   }
 
-  public get statistics(): RunningStats {
-    return this.stats;
+  /** Known mean, RMS deviation from it, and time span in seconds of the collected noise samples. */
+  public get noiseBand(): { center: number; sigma: number; duration: number } {
+    const center = this.source.amplitude;
+    return {
+      center,
+      sigma: this.stats.rmsDeviationFrom(center),
+      duration: Math.min(this.statCount, this.requiredSamples) / STRIP_RATE,
+    };
   }
   public get hasStatistics(): boolean {
     return this.statCount >= 2;
@@ -168,14 +176,11 @@ export class FilteringModel implements TModel {
 
   public recordSigma(): void {
     if (this.measurementProgressProperty.value === 1) {
-      this.measurementsProperty.value = [
-        ...this.measurementsProperty.value,
-        {
-          tau: this.timeConstantProperty.value,
-          n: this.orderProperty.value as FilterOrder,
-          sigma: this.measuredSigmaProperty.value,
-        },
-      ];
+      const tau = this.timeConstantProperty.value;
+      const n = this.orderProperty.value as FilterOrder;
+      const sigma = this.measuredSigmaProperty.value;
+      const error = sigma * relativeNoiseError(this.requiredSamples / STRIP_RATE, tau, n, 1 / STRIP_RATE);
+      this.measurementsProperty.value = [...this.measurementsProperty.value, { tau, n, sigma, error }];
     }
   }
 
@@ -184,7 +189,7 @@ export class FilteringModel implements TModel {
   }
 
   public updateHistogram(): void {
-    this.histogram.update(this.stats, this.histogramScratch);
+    this.histogram.update(this.stats, this.histogramScratch, this.source.amplitude);
   }
 
   public step(dt: number): void {
@@ -213,7 +218,8 @@ export class FilteringModel implements TModel {
     this.xProperty.value = this.demodulator.x;
     const progress = Math.min(this.statCount / this.requiredSamples, 1);
     if (progress === 1) {
-      this.measuredSigmaProperty.value = this.stats.standardDeviation;
+      // The mean is known exactly, so the window's own mean must not absorb slow noise.
+      this.measuredSigmaProperty.value = this.stats.rmsDeviationFrom(this.source.amplitude);
     }
     this.mutableMeasurementProgressProperty.value = progress;
     this.timer.advance(count / SAMPLE_RATE);

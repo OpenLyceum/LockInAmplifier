@@ -6,6 +6,7 @@ import { AlignBox, AlignGroup, GridBox, HBox, Node, Path, RichText, VBox } from 
 import { PlayPauseButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { ABSwitch, RectangularPushButton } from "scenerystack/sun";
+import { RotaryKnob } from "../../common/controls/RotaryKnob.js";
 import {
   FLAT_BUTTON_APPEARANCE_OPTIONS,
   FLAT_PANEL_PUSH_BUTTON_OPTIONS,
@@ -40,7 +41,6 @@ import {
 import type { PhaseDetectionModel } from "../model/PhaseDetectionModel.js";
 import { PhaseDetectionScreenSummaryContent } from "./PhaseDetectionScreenSummaryContent.js";
 import { PhasorPlane } from "./PhasorPlane.js";
-import { RotaryKnob } from "./RotaryKnob.js";
 
 const { phase: strings, charts, controls, units } = instrumentStrings;
 const a11y = StringManager.getInstance().getPhaseDetectionA11yStrings();
@@ -169,11 +169,17 @@ export class PhaseDetectionScreenView extends ScreenView {
       children: [new HBox({ spacing: layout.GAP, align: "top", children: [this.plane, side] }), this.strip],
     });
 
-    const reference = new RotaryKnob(
-      model.referencePhaseProperty,
-      a11y.controls.referencePhaseStringProperty,
-      a11y.controls.knobHelpStringProperty,
-    );
+    const reference = new RotaryKnob(model.referencePhaseProperty, model.referencePhaseProperty.range, {
+      radius: settings.KNOB_RADIUS,
+      keyboardStep: settings.PHASE_STEP,
+      shiftKeyboardStep: settings.PHASE_STEP,
+      pageKeyboardStep: settings.COARSE_PHASE_STEP,
+      accessibleName: a11y.controls.referencePhaseStringProperty,
+      accessibleHelpText: a11y.controls.knobHelpStringProperty,
+      pdomDependencies: [units.degreesStringProperty],
+      pdomCreateAriaValueText: (radians) =>
+        formatValue(units.degreesStringProperty.value, (radians ?? 0) * degreesPerRadian, 0),
+    });
     const referenceValue = valueStringProperty(
       model.referencePhaseProperty,
       units.degreesStringProperty,
@@ -181,6 +187,9 @@ export class PhaseDetectionScreenView extends ScreenView {
       degreesPerRadian,
     );
     const applyAutoPhase = () => {
+      if (!dualProperty.value) {
+        return;
+      }
       model.autoPhase();
       autoPhase.addAccessibleResponse(
         StringUtils.fillIn(a11y.autoPhaseResultStringProperty.value, {
@@ -197,6 +206,8 @@ export class PhaseDetectionScreenView extends ScreenView {
       ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
       content: instrumentText(strings.autoPhaseStringProperty, { fill: LIGHT_SURFACE_TEXT_FILL }),
       accessibleName: a11y.controls.autoPhaseStringProperty,
+      accessibleHelpText: a11y.controls.autoPhaseHelpStringProperty,
+      enabledProperty: dualProperty,
       listener: applyAutoPhase,
     });
     bindInstrumentAction(autoPhase, keys.autoPhase, applyAutoPhase);

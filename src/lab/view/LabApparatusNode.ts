@@ -28,8 +28,19 @@ const hints = {
 const scopeWindow = new Property<number>(settings.SCOPE_WINDOW);
 const g = drawing.GRID;
 
-function label(text: TReadOnlyProperty<string>, x: number, y: number = drawing.LABEL_Y): Node {
-  return instrumentText(text, { font: labLabelFont, centerX: x, centerY: y });
+/** Text centered on a fixed point in every language, shrunk to the maximum width. */
+function label(
+  text: TReadOnlyProperty<string>,
+  x: number,
+  y: number = drawing.LABEL_Y,
+  maxWidth: number | null = null,
+): Node {
+  const node = instrumentText(text, { font: labLabelFont, maxWidth });
+  node.localBoundsProperty.link(() => {
+    node.centerX = x;
+    node.centerY = y;
+  });
+  return node;
 }
 
 function lightDrawing(wheel: Node, sample: TReadOnlyProperty<string>, background: number): Node {
@@ -110,14 +121,14 @@ function lightDrawing(wheel: Node, sample: TReadOnlyProperty<string>, background
       roomLight,
       wheel,
       slotFrame,
-      label(sample, slot, y),
+      label(sample, slot, y, 2 * g - 2),
       diodeBody,
       lampIcon,
       label(lab.ledStringProperty, led),
       label(lab.chopperStringProperty, chopper),
       label(lab.sampleSlotStringProperty, slot),
       label(lab.photodiodeStringProperty, diode),
-      label(lab.roomLampStringProperty, lamp),
+      label(lab.roomLampStringProperty, lamp, drawing.LABEL_Y, drawing.LAMP_LABEL_WIDTH),
       label(backgroundLabelProperty, lamp, y + g * 2),
     ],
   });
@@ -200,9 +211,9 @@ function rcDrawing(): Node {
       }),
       new Circle(layout.CONNECTOR_RADIUS, { x, y: centreY, fill: Colors.referenceTraceColorProperty }),
       new Circle(layout.CONNECTOR_RADIUS, { x: x + width, y: centreY, fill: Colors.inputTraceColorProperty }),
-      label(lab.blackBoxStringProperty, x + width / 2, centreY),
-      label(lab.rcInStringProperty, x + 2 * g, centreY),
-      label(lab.rcOutStringProperty, x + width - 2 * g, centreY),
+      label(lab.blackBoxStringProperty, x + width / 2, y + drawing.BOX_TITLE_Y, width - g),
+      label(lab.rcInStringProperty, x + width / 4, centreY + g / 2, drawing.BOX_PORT_LABEL_WIDTH),
+      label(lab.rcOutStringProperty, x + (3 * width) / 4, centreY + g / 2, drawing.BOX_PORT_LABEL_WIDTH),
       label(lab.rcDriveStringProperty, sourceX),
       label(lab.rcReturnStringProperty, outputX),
     ],
@@ -294,8 +305,12 @@ export class LabApparatusNode extends Node {
       sampleSlider.addMajorTick(index, instrumentText(name, { font: labLabelFont }));
     });
     const chosenSampleProperty = DerivedProperty.deriveAny(
-      [model.sampleProperty, ...sampleNames],
-      () => sampleLabels[model.sampleProperty.value].value,
+      [model.sampleProperty, instrumentStrings.units.unavailableStringProperty, ...sampleNames],
+      // The holder is narrow, so an empty one shows a dash instead of a word.
+      () =>
+        model.sampleProperty.value === "none"
+          ? instrumentStrings.units.unavailableStringProperty.value
+          : sampleLabels[model.sampleProperty.value].value,
     );
     const chopper = numericKnob(
       model.chopperFrequencyProperty,

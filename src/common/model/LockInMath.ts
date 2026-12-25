@@ -3,10 +3,27 @@ import { FILTER_SETTINGS } from "../../LockInAmplifierConstants.js";
 
 export type FilterOrder = (typeof FILTER_SETTINGS.ORDERS)[keyof typeof FILTER_SETTINGS.ORDERS];
 const ENBW_FACTORS = { 1: 1 / 4, 2: 1 / 8, 3: 3 / 32, 4: 5 / 64 } as const;
+/** Integral of the squared autocorrelation of filtered white noise over all lags, in time constants. */
+const CORRELATION_FACTORS = { 1: 1, 2: 5 / 2, 3: 7 / 2, 4: 429 / 100 } as const;
 
 /** One-sided equivalent noise bandwidth in Hz for a time constant in seconds. */
 export function enbw(timeConstant: number, order: FilterOrder): number {
   return ENBW_FACTORS[order] / timeConstant;
+}
+
+/**
+ * One relative standard error of an RMS noise estimate made from `duration` seconds of filtered
+ * white noise read every `sampleInterval` seconds. The noise stays correlated for several time
+ * constants, so the window holds few independent values.
+ */
+export function relativeNoiseError(
+  duration: number,
+  timeConstant: number,
+  order: FilterOrder,
+  sampleInterval: number,
+): number {
+  const correlationTime = Math.hypot(CORRELATION_FACTORS[order] * timeConstant, sampleInterval);
+  return Math.sqrt(correlationTime / (2 * duration));
 }
 
 /** Half-power frequency in Hz. */

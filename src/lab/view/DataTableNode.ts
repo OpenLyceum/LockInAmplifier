@@ -8,7 +8,9 @@ import { formatValue, instrumentStrings, instrumentText } from "../../common/vie
 import Colors from "../../LockInAmplifierColors.js";
 import { LAB_LAYOUT_SETTINGS as layout } from "../../LockInAmplifierConstants.js";
 import type { LabRow, VirtualExperimentModel } from "../model/VirtualExperimentModel.js";
+import { accessibleTable } from "./accessibleTable.js";
 import { lab, labA11y, labHeadingFont, labLabelFont, sampleLabels } from "./labText.js";
+import { notebookCsv, plainHeaders, plainSettingHeaders, settingsFor } from "./notebookCsv.js";
 
 const names = labA11y.controls;
 const degreesPerRadian = 180 / Math.PI;
@@ -33,40 +35,6 @@ function settingHeaders(scenario: Scenario): TReadOnlyProperty<string>[] {
     case "rcFilter":
       return [];
   }
-}
-
-function settingsFor(row: LabRow): (string | number)[] {
-  switch (row.scenario) {
-    case "choppedLight":
-      return [sampleLabels[row.sample].value];
-    case "bridge":
-      return [row.strainTrim * 1e6, row.capacitanceTrim * 1e12];
-    case "rcFilter":
-      return [];
-  }
-}
-
-function exportCsv(model: VirtualExperimentModel): void {
-  const heading = [...headers, ...settingHeaders(model.scenarioProperty.value), lab.csvClippedStringProperty];
-  const cells = (values: readonly (string | number)[]) =>
-    values.map((value) => (typeof value === "number" ? String(value) : `"${value.replaceAll('"', '""')}"`)).join(",");
-  const lines = [
-    cells(heading.map((label) => label.value)),
-    ...model.rowsProperty.value.map((row) =>
-      cells([
-        row.frequency,
-        row.phase * degreesPerRadian,
-        row.harmonic,
-        row.x,
-        row.y,
-        row.r,
-        row.theta * degreesPerRadian,
-        ...settingsFor(row),
-        Number(row.clipped),
-      ]),
-    ),
-  ];
-  downloadTextFile(lab.csvFilenameStringProperty.value, lines.join("\r\n"));
 }
 
 const perPage = layout.TABLE_VISIBLE_ROWS;
@@ -125,7 +93,11 @@ export class DataTableNode extends VBox {
       labelStringProperty: lab.exportStringProperty,
       accessibleName: names.exportStringProperty,
       enabledProperty: hasRowsProperty,
-      listener: () => exportCsv(model),
+      listener: () =>
+        downloadTextFile(
+          lab.csvFilenameStringProperty.value,
+          notebookCsv(model.scenarioProperty.value, model.rowsProperty.value),
+        ),
     });
 
     const numericWidth = layout.TABLE_CELL_WIDTH;
@@ -163,12 +135,12 @@ export class DataTableNode extends VBox {
             font: labHeadingFont,
             fill: Colors.mutedTextColorProperty,
             maxWidth: (cellWidths[column] ?? numericWidth) - 2,
-            tagName: "span",
-            innerContent: title,
           }),
           { preferredWidth: cellWidths[column] ?? numericWidth, preferredHeight: layout.TABLE_ROW_HEIGHT },
         ),
     );
+    const accessibleRows: TReadOnlyProperty<readonly string[]>[] = [];
+    const deleteButtons: Node[] = [];
     const body = Array.from({ length: perPage }, (_, slot) => {
       const indexProperty = new DerivedProperty([pageProperty], (page) => page * perPage + slot);
       const currentRowProperty = new DerivedProperty([rows, indexProperty], (entries, index) => entries[index]);
@@ -193,14 +165,18 @@ export class DataTableNode extends VBox {
           return formatRow(row);
         },
       );
+      deleteButtons.push(button);
+      accessibleRows.push(
+        new DerivedProperty([formattedProperty, indexProperty], (values, index): readonly string[] =>
+          values.length > 0 ? [String(index + 1), ...values] : [],
+        ),
+      );
       const cells = cellWidths.slice(0, -1).map((cellWidth, column) => {
         const textProperty = new DerivedProperty([formattedProperty], (values) => values[column] ?? "");
         return new AlignBox(
           instrumentText(textProperty, {
             font: labLabelFont,
             maxWidth: cellWidth - 2,
-            tagName: "span",
-            innerContent: textProperty,
           }),
           { preferredWidth: cellWidth, preferredHeight: layout.TABLE_ROW_HEIGHT },
         );
@@ -208,21 +184,40 @@ export class DataTableNode extends VBox {
       return [...cells, new AlignBox(button, { preferredWidth: lastWidth, preferredHeight: layout.TABLE_ROW_HEIGHT })];
     });
     const grid = new GridBox({ rows: [heading, ...body] });
+    const plainSettingTitles = [0, 1].map((index) =>
+      DerivedProperty.deriveAny(
+        [
+          model.scenarioProperty,
+          lab.sampleStringProperty,
+          lab.columnTrimRStringProperty,
+          lab.columnTrimCStringProperty,
+        ],
+        () => plainSettingHeaders(model.scenarioProperty.value)[index]?.value ?? "",
+      ),
+    );
+    const table = accessibleTable(
+      lab.notebookStringProperty,
+      [labA11y.rowHeaderStringProperty, ...plainHeaders, ...plainSettingTitles],
+      accessibleRows,
+    );
+    hasRowsProperty.link((hasRows) => {
+      table.pdomVisible = hasRows;
+    });
     const emptyProperty = new DerivedProperty([hasRowsProperty, lab.noRowsStringProperty], (has, message) =>
       has ? "" : message,
     );
     const clipProperty = new DerivedProperty([rows, lab.clipLegendStringProperty], (entries, message) =>
       entries.some((row) => row.clipped) ? message : "",
     );
+    const clipLegend = instrumentText(clipProperty, {
+      font: labLabelFont,
+      fill: Colors.labWarningColorProperty,
+      tagName: "p",
+      innerContent: clipProperty,
+    });
     const footer = new HBox({
       spacing: layout.COMPACT_GAP,
-      children: [
-        prev,
-        instrumentText(footerLabelProperty, { font: labLabelFont }),
-        next,
-        exportButton,
-        instrumentText(clipProperty, { font: labLabelFont, fill: Colors.labWarningColorProperty }),
-      ],
+      children: [prev, instrumentText(footerLabelProperty, { font: labLabelFont }), next, exportButton, clipLegend],
     });
     const placeholder = new RichText(emptyProperty, {
       font: labLabelFont,
@@ -231,7 +226,8 @@ export class DataTableNode extends VBox {
       tagName: "p",
       innerContent: emptyProperty,
     });
-    const tableBody = new Node({ children: [grid, placeholder] });
+    const tableBody = new Node({ children: [grid, table, placeholder] });
+    tableBody.pdomOrder = [placeholder, table, clipLegend, ...deleteButtons];
     placeholder.centerX = grid.centerX;
     placeholder.centerY = grid.centerY;
     super({ spacing: layout.COMPACT_GAP, align: "left", children: [tableBody, footer] });

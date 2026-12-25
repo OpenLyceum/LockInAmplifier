@@ -7,6 +7,7 @@ import { ChartFrame } from "../../common/view/ChartFrame.js";
 import { instrumentText } from "../../common/view/instrumentText.js";
 import Colors from "../../LockInAmplifierColors.js";
 import { LAB_INSTRUMENT_SETTINGS, LAB_LAYOUT_SETTINGS as layout } from "../../LockInAmplifierConstants.js";
+import { correctedAngle } from "../model/rcAnalysis.js";
 import type { LabRow } from "../model/VirtualExperimentModel.js";
 import { lab, labA11y, labLabelFont } from "./labText.js";
 
@@ -59,14 +60,17 @@ class ResponsePlot extends ChartFrame {
 
   public draw(rows: readonly LabRow[], angle: boolean): void {
     this.pointCountProperty.value = rows.length;
-    const extended = rows.some((row) => row.theta > 0 || row.theta < -Math.PI / 2);
+    const values = rows.map((row) => (angle ? correctedAngle(row) * degreesPerRadian : row.r));
+    // Noise can push a reading slightly past 0° or −90°, so the usual axis leaves room for it.
+    const [low, high] = LAB_INSTRUMENT_SETTINGS.RESPONSE_ANGLE_RANGE;
+    const extended = values.some((value) => value < low || value > high);
     const ticks = angle ? (extended ? [-180, -90, -45, 0, 90, 180] : [-90, -45, 0]) : [0, 0.5, 1];
     this.setAxes(
       logRange,
       angle
         ? extended
           ? new Range(-180, 180)
-          : new Range(-90, 0)
+          : new Range(low, high)
         : new Range(0, LAB_INSTRUMENT_SETTINGS.RESPONSE_MAGNITUDE_LIMIT),
       frequencyTicks,
       ticks.map((value) => ({ value, label: String(value) })),
@@ -78,11 +82,11 @@ class ResponsePlot extends ChartFrame {
       this.guide.shape = null;
     }
     const shape = new Shape();
-    for (const row of rows) {
+    rows.forEach((row, index) => {
       const x = this.chartTransform.modelToViewX(Math.log10(row.frequency));
-      const y = this.chartTransform.modelToViewY(angle ? row.theta * degreesPerRadian : row.r);
+      const y = this.chartTransform.modelToViewY(values[index] ?? 0);
       shape.newSubpath().circle(x, y, layout.INDICATOR_RADIUS / 2);
-    }
+    });
     this.points.shape = shape;
     this.emptyMessage.visible = rows.length === 0;
   }
@@ -100,7 +104,7 @@ export class LabResponsePlots extends HBox {
     const theta = new ResponsePlot(
       halfWidth,
       lab.responseThetaStringProperty,
-      lab.headerThetaStringProperty,
+      lab.responseThetaUnitStringProperty,
       Colors.quadratureTraceColorProperty,
     );
     super({ spacing: layout.COMPACT_GAP, children: [r, theta] });

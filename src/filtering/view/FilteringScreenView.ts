@@ -99,7 +99,7 @@ export class FilteringScreenView extends ScreenView {
       yUnit: charts.voltageStringProperty,
       color: Colors.outputTraceColorProperty,
       windowProperty,
-      statistics: () => (model.hasStatistics ? model.statistics : null),
+      measuredBand: () => (model.hasStatistics ? model.noiseBand : null),
       predicted: model.amplitudeProperty,
       predictedSigma: model.predictedSigmaProperty,
       yRange: () => this.voltageRange.value,
@@ -168,6 +168,11 @@ export class FilteringScreenView extends ScreenView {
         record.addAccessibleResponse(
           StringUtils.fillIn(a11y.sigmaRecordedStringProperty.value, {
             sigma: formatValue(units.millivoltsStringProperty.value, model.measuredSigmaProperty.value * 1000, 2),
+            error: formatValue(
+              units.millivoltsStringProperty.value,
+              (model.measurementsProperty.value.at(-1)?.error ?? NaN) * 1000,
+              2,
+            ),
           }),
         );
       }
@@ -228,10 +233,15 @@ export class FilteringScreenView extends ScreenView {
                 densityControl,
                 new HBox({
                   spacing: layout.ROW_GAP,
+                  maxWidth: panelContents,
                   excludeInvisibleChildrenFromBounds: false,
                   children: [step, record, collecting, clear],
                 }),
-                instrumentText(countProperty, { font: chartLabelFont, fill: Colors.mutedTextColorProperty }),
+                instrumentText(countProperty, {
+                  font: chartLabelFont,
+                  fill: Colors.mutedTextColorProperty,
+                  maxWidth: panelContents,
+                }),
               ],
             }),
             { minWidth: settings.CONTROL_WIDTH, xMargin: layout.PANEL_INSET },

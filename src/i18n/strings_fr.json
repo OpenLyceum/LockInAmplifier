@@ -24,7 +24,7 @@
     "decibelVolts": "Amplitude (dB V)",
     "decadeK": "{{value}}k",
     "dc": "Continu",
-    "rbw": "Bande de résolution",
+    "rbw": "RBW",
     "floor": "Plancher médian",
     "mean": "Moyenne {{value}} V",
     "peak": "{{value}} Hz",
@@ -125,10 +125,10 @@
     "predicted": "Bruit prévu σₓ",
     "measured": "Bruit mesuré σₓ",
     "snr": "RSB de sortie (A / σₓ)",
-    "recordCount": "Mesures enregistrées : {{count}}",
+    "recordCount": "Mesures enregistrées : {{count}} (barres : ±1 erreur type)",
     "collecting": "Acquisition… {{percent}} %",
     "tradeoff": "Multiplier τ par 10 divise le bruit par √10 et multiplie le temps d’établissement par 10. Une pente plus forte réduit aussi le bruit et ralentit la réponse.",
-    "measuredKey": "Bande ombrée : moyenne mesurée ± σ",
+    "measuredKey": "Bande ombrée : A ± σ mesuré",
     "predictedKey": "Repères : A prévu et A ± σ"
   },
   "phase": {
@@ -182,7 +182,7 @@
     "previous": "◀",
     "next": "▶",
     "remove": "×",
-    "chopperSpeed": "Fréquence du hacheur",
+    "chopperSpeed": "Fréq. hacheur",
     "sample": "Échantillon",
     "none": "Aucun",
     "sampleA": "A",
@@ -252,12 +252,12 @@
     "headerY": "Y (V)",
     "headerR": "R (V)",
     "headerTheta": "Θ (°)",
-    "headerTrimR": "δₜ (µε)",
+    "headerTrimR": "εₜ (µε)",
     "headerTrimC": "C (pF)",
     "headerHarmonic": "n",
     "frequencyAxis": "fᵣ (Hz, log)",
     "responseR": "R selon la fréquence",
-    "responseTheta": "Θ selon la fréquence",
+    "responseTheta": "Θ + θ selon la fréquence",
     "responseWaiting": "Enregistrez des points à plusieurs fréquences.",
     "truth": "Valeur cachée",
     "estimate": "Estimation du cahier",
@@ -269,12 +269,20 @@
     "cutoff": "Coupure f꜀",
     "lightHint": "Réglez le hacheur près du double de la fréquence du secteur et τ à 30 ms pour voir des battements. À 2f, la DEL hachée ne contribue pas au signal détecté.",
     "bridgeHint": "À θ = 0, la déformation apparaît sur X et la capacité parasite surtout sur Y. Réduisez le bruit et ajustez les deux réglages pour mettre le pont à l’équilibre.",
-    "rcHint": "Balayez fᵣ et enregistrez chaque point après stabilisation. Sur la courbe de réponse, Θ = −45° à la coupure si θ = 0.",
+    "rcHint": "Balayez fᵣ et enregistrez chaque point après stabilisation. Sur la courbe de réponse, Θ + θ = −45° à la coupure.",
     "lightReveal": "Divisez l’amplitude à 1f par 2/π pour obtenir le niveau lumineux absolu. Ce facteur s’élimine dans le rapport entre échantillon et faisceau libre.",
     "bridgeReveal": "La ligne la plus proche de l’équilibre estime la déformation et la capacité parasite à partir des réglages. La méthode à zéro est plus précise que la lecture directe de X et Y.",
-    "rcReveal": "L’estimation utilise les points enregistrés autour de −45°, après correction de la phase de référence.",
+    "rcReveal": "Chaque point enregistré donne f꜀ = fᵣ / tan(−Θ), après correction de la phase de référence. Dans la moyenne, les points proches de −45° comptent le plus.",
     "csvFilename": "cahier-detection-synchrone.csv",
-    "csvClipped": "Entrée écrêtée"
+    "csvClipped": "Entrée écrêtée",
+    "responseThetaUnit": "Θ + θ (°)",
+    "columnFrequency": "Fréquence de référence (Hz)",
+    "columnPhase": "Phase de référence (degrés)",
+    "columnTheta": "Angle de sortie (degrés)",
+    "columnTrimR": "Réglage R (microdéformation)",
+    "columnTrimC": "Réglage C (pF)",
+    "overRange": "HORS PL.",
+    "settling": "Attente… {{seconds}} s"
   },
   "a11y": {
     "signalAndNoise": {
@@ -342,10 +350,10 @@
         "interactionHint": "Multipliez la constante de temps par dix. Comparez l’étendue du bruit et le temps d’établissement. Enregistrez plusieurs réglages pour tracer une courbe de bruit."
       },
       "currentDetails": "X vaut {{x}} millivolts. {{noise}} Constante de temps de {{tau}} millisecondes, pente de {{slope}} décibels par octave. Mesures enregistrées : {{count}}.",
-      "strip": "Historique de X. La bande ombrée représente la moyenne mesurée plus ou moins un écart-type. Une ligne en pointillés indique la moyenne prévue, avec deux lignes fines à un écart-type prévu.",
+      "strip": "Historique de X. La bande ombrée représente l’amplitude du signal plus ou moins l’écart-type mesuré, sur la durée déjà mesurée. Une ligne en pointillés indique la moyenne prévue, avec deux lignes fines à un écart-type prévu.",
       "histogram": "Distribution du bruit autour de la valeur moyenne de X. Les barres horizontales montrent le pourcentage d’échantillons par intervalle de tension. Une courbe gaussienne montre la distribution prévue.",
       "bode": "Gain du filtre en décibels selon la fréquence logarithmique. Le point à mi-puissance est marqué. Sur les axes linéaires de l’encart, un rectangle de hauteur un a la même aire que la réponse en puissance.",
-      "scaling": "Écart-type mesuré selon la constante de temps sur des axes logarithmiques. Chaque courbe indique le bruit prévu pour un ordre du filtre.",
+      "scaling": "Écart-type mesuré selon la constante de temps sur des axes logarithmiques. Les barres verticales indiquent plus ou moins une erreur type. Chaque courbe indique le bruit prévu pour un ordre du filtre.",
       "controls": {
         "timeConstant": "Constante de temps τ",
         "slope": "Pente du filtre",
@@ -360,7 +368,7 @@
       "measuredNoise": "Le bruit mesuré vaut {{sigma}} millivolts.",
       "predictedNoise": "Le bruit prévu vaut {{sigma}} millivolts.",
       "stepSettled": "La réponse à l’échelon a atteint le temps d’établissement à 99 pour cent.",
-      "sigmaRecorded": "Écart-type de {{sigma}} enregistré."
+      "sigmaRecorded": "Écart-type de {{sigma}}, plus ou moins {{error}}, enregistré."
     },
     "phase": {
       "screenSummary": {
@@ -385,7 +393,8 @@
         "timeConstant": "Constante de temps τ",
         "slope": "Pente du filtre",
         "single": "Détection à une phase",
-        "dual": "Détection à deux phases"
+        "dual": "Détection à deux phases",
+        "autoPhaseHelp": "Disponible en mode deux phases, car ce réglage utilise Y."
       },
       "autoPhaseResult": "Phase de référence réglée à {{phase}}. Y vaut {{y}}.",
       "stripSingle": "Historique de la sortie en phase X en volts."
@@ -400,7 +409,7 @@
       "reading": "Référence à {{frequency}} hertz. X vaut {{x}} volts et Y vaut {{y}} volts.",
       "unlock": "Référence déverrouillée. Les sorties sont invalides pendant le reverrouillage.",
       "inputOverload": "Surcharge d’entrée. Les échantillons qui dépassent la plage d’entrée sont écrêtés.",
-      "outputOverload": "Surcharge de sortie. La valeur absolue de X dépasse la sensibilité.",
+      "outputOverload": "Surcharge de sortie. Une tension affichée dépasse la sensibilité.",
       "scope": "Entrée avant écrêtage en volts selon le temps en millisecondes. Les pointillés indiquent les seuils d’écrêtage lorsqu’ils sont visibles.",
       "controls": {
         "experiment": "Expérience",
@@ -441,7 +450,19 @@
       "outputCleared": "Fin de la surcharge de sortie.",
       "rowRecorded": "Ligne {{count}} enregistrée dans le cahier.",
       "sampleRevealed": "Les valeurs cachées sont maintenant visibles dans le cahier.",
-      "responsePlot": "{{quantity}}. Points enregistrés affichés : {{count}}."
+      "responsePlot": "{{quantity}}. Points enregistrés affichés : {{count}}.",
+      "relocked": "Référence de nouveau verrouillée.",
+      "inputOk": "L’entrée est dans la plage.",
+      "referenceOk": "La référence est verrouillée.",
+      "outputOk": "Les tensions affichées ne dépassent pas la sensibilité.",
+      "settling": "Stabilisation en cours. Enregistrement possible dans {{seconds}} secondes.",
+      "settled": "La sortie est stabilisée.",
+      "firstReading": "Canal A, {{quantity}} : {{value}}",
+      "secondReading": "Canal B, {{quantity}} : {{value}}",
+      "overRange": "au-dessus de la plage d’affichage",
+      "noReading": "aucune mesure valide",
+      "rowHeader": "Ligne",
+      "revealTable": "Valeurs cachées et estimations du cahier"
     },
     "common": {
       "keyboard": {

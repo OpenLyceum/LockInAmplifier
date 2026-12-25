@@ -12,7 +12,7 @@
 import { BooleanProperty, NumberProperty, Property } from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import { describe, expect, it, vi } from "vitest";
-import { RotaryKnob as LabRotaryKnob } from "../src/common/controls/RotaryKnob.js";
+import { RotaryKnob } from "../src/common/controls/RotaryKnob.js";
 import { RotarySwitch } from "../src/common/controls/RotarySwitch.js";
 import { ReferenceOscillator } from "../src/common/model/ReferenceOscillator.js";
 import { RingBuffer } from "../src/common/model/RingBuffer.js";
@@ -42,7 +42,6 @@ import { MixingScreenSummaryContent } from "../src/mixing/view/MixingScreenSumma
 import { PhaseDetectionModel } from "../src/phase/model/PhaseDetectionModel.js";
 import { PhaseDetectionScreenSummaryContent } from "../src/phase/view/PhaseDetectionScreenSummaryContent.js";
 import { PhasorPlane } from "../src/phase/view/PhasorPlane.js";
-import { RotaryKnob } from "../src/phase/view/RotaryKnob.js";
 import { SignalAndNoiseModel } from "../src/signal-and-noise/model/SignalAndNoiseModel.js";
 import { SignalAndNoiseScreenSummaryContent } from "../src/signal-and-noise/view/SignalAndNoiseScreenSummaryContent.js";
 import { describeDisposalLeaks } from "./helpers/memoryLeak.js";
@@ -91,9 +90,9 @@ history.push(0.3);
 // memory-leak-covers: ChartFrame, TimeChartNode
 describeDisposalLeaks([
   {
-    name: "Lab RotaryKnob",
+    name: "RotaryKnob",
     create: () =>
-      new LabRotaryKnob(bandwidthProperty, new Range(1, 5000), {
+      new RotaryKnob(bandwidthProperty, new Range(1, 5000), {
         captionStringProperty: lab.frequencyStringProperty,
         valueStringProperty: units.hertzStringProperty,
       }),
@@ -144,6 +143,7 @@ describeDisposalLeaks([
         windowProperty: stripWindowProperty,
         color: Colors.outputTraceColorProperty,
         predicted: bandwidthProperty,
+        measuredBand: () => ({ center: 0.2, sigma: 0.1, duration: 1 }),
       });
       node.step(0);
       return node;
@@ -224,12 +224,6 @@ describeDisposalLeaks([
     name: "LabResponsePlots",
     create: () => new LabResponsePlots(labModel.rowsProperty, 640),
     keepAlive: () => [labModel],
-  },
-  {
-    name: "RotaryKnob",
-    create: () =>
-      new RotaryKnob(phaseModel.referencePhaseProperty, controls.phaseStringProperty, controls.phaseStringProperty),
-    keepAlive: () => [phaseModel],
   },
 ]);
 

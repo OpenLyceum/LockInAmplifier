@@ -27,6 +27,11 @@ export class RunningStats {
     return Math.sqrt(this.variance);
   }
 
+  /** RMS deviation of the current window from a known center instead of the window's own mean. */
+  public rmsDeviationFrom(center: number): number {
+    return this.history.length === 0 ? 0 : Math.hypot(this.standardDeviation, this.average - center);
+  }
+
   /** Add a sample and remove the oldest sample if the window was full. */
   public push(sample: number): void {
     let count = this.history.length;

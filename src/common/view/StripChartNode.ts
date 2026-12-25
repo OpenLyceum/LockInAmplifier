@@ -6,7 +6,6 @@ import { Path, type Rectangle, type TColor } from "scenerystack/scenery";
 import Colors from "../../LockInAmplifierColors.js";
 import { CHART_SETTINGS, SAMPLING_SETTINGS } from "../../LockInAmplifierConstants.js";
 import type { RingBuffer } from "../model/RingBuffer.js";
-import type { RunningStats } from "../model/RunningStats.js";
 import { chartLabelFont, instrumentText } from "./instrumentText.js";
 import { TimeChartNode } from "./TimeChartNode.js";
 
@@ -15,7 +14,8 @@ type Channel = { history: RingBuffer; color: TColor; visibleProperty?: TReadOnly
 type StripOptions = ConstructorParameters<typeof TimeChartNode>[0] & {
   windowProperty: TReadOnlyProperty<number>;
   color: TColor;
-  statistics?: () => RunningStats | null;
+  /** Measured center ± sigma, drawn over the most recent `duration` seconds. */
+  measuredBand?: () => { center: number; sigma: number; duration: number } | null;
   predicted?: TReadOnlyProperty<number>;
   predictedSigma?: TReadOnlyProperty<number>;
   yRange?: () => Range;
@@ -38,7 +38,7 @@ export class StripChartNode extends TimeChartNode {
   public constructor(history: RingBuffer, options: StripOptions) {
     super(options, SAMPLING_SETTINGS.STRIP_RATE);
     this.options = options;
-    this.band = options.statistics ? this.newBand() : null;
+    this.band = options.measuredBand ? this.newBand() : null;
     this.channels = [{ history, color: options.color }, ...(options.additionalChannels ?? [])].map(
       ({ history: buffer, color, visibleProperty }: Channel) => ({
         buffer,
@@ -77,9 +77,9 @@ export class StripChartNode extends TimeChartNode {
     }
     const { STRIP_RATE } = SAMPLING_SETTINGS;
     const duration = this.options.windowProperty.value;
-    const stats = this.options.statistics?.();
-    const high = stats ? stats.mean + stats.standardDeviation : 0;
-    const low = stats ? stats.mean - stats.standardDeviation : 0;
+    const measured = this.options.measuredBand?.();
+    const high = measured ? measured.center + measured.sigma : 0;
+    const low = measured ? measured.center - measured.sigma : 0;
     const predicted = this.options.predicted?.value ?? 0;
     const sigma = this.options.predictedSigma?.value ?? 0;
     const range = this.options.yRange?.();
@@ -104,10 +104,11 @@ export class StripChartNode extends TimeChartNode {
       const count = buffer.copyLatest(requestedCount, this.scratch);
       this.drawSamples(trace, this.scratch, count, -(count - 1) / STRIP_RATE);
     }
+    const bandLeft = this.chartTransform.modelToViewX(-Math.min(measured?.duration ?? 0, duration));
     this.band?.setRect(
-      0,
+      bandLeft,
       this.chartTransform.modelToViewY(high),
-      this.plotWidth,
+      this.plotWidth - bandLeft,
       this.chartTransform.modelToViewY(low) - this.chartTransform.modelToViewY(high),
     );
     if (this.guide) {

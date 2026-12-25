@@ -1,9 +1,12 @@
 /** Layout for the three experiments, shared lock-in, and measurement notebook. */
 import { Shape } from "scenerystack/kite";
 import { AlignGroup, HBox, Node, Path } from "scenerystack/scenery";
-import { ResetAllButton } from "scenerystack/scenery-phet";
+import { PlayPauseButton, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
-import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/LockInAmplifierButtonOptions.js";
+import {
+  FLAT_BUTTON_APPEARANCE_OPTIONS,
+  FLAT_RESET_ALL_BUTTON_OPTIONS,
+} from "../../common/LockInAmplifierButtonOptions.js";
 import Colors from "../../LockInAmplifierColors.js";
 import { LAB_LAYOUT_SETTINGS as layout } from "../../LockInAmplifierConstants.js";
 import type { VirtualExperimentModel } from "../model/VirtualExperimentModel.js";
@@ -50,6 +53,12 @@ export class VirtualExperimentScreenView extends ScreenView {
         this.frontPanel.update();
       },
     });
+    const playPause = new PlayPauseButton(model.timer.isPlayingProperty, {
+      ...FLAT_BUTTON_APPEARANCE_OPTIONS,
+      radius: layout.PLAY_RADIUS,
+      centerX: reset.centerX,
+      bottom: reset.top - layout.GAP,
+    });
     this.children = [bench, this.frontPanel];
     const cable = (jack: Node, reference: boolean) => {
       const port = reference ? this.apparatus.syncPort : this.apparatus.signalPort;
@@ -72,9 +81,10 @@ export class VirtualExperimentScreenView extends ScreenView {
     };
     this.addChild(cable(this.frontPanel.signalJack, false));
     this.addChild(cable(this.frontPanel.referenceJack, true));
+    this.addChild(playPause);
     this.addChild(reset);
     this.addChild(popupLayer);
-    this.addChild(new Node({ pdomOrder: [this.apparatus, this.frontPanel, notebook, reset] }));
+    this.addChild(new Node({ pdomOrder: [this.apparatus, this.frontPanel, notebook, playPause, reset] }));
   }
 
   public override step(dt: number): void {

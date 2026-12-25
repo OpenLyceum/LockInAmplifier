@@ -24,8 +24,8 @@
     "decibelVolts": "Amplitud (dB V)",
     "decadeK": "{{value}}k",
     "dc": "CC",
-    "rbw": "Ancho de resolución",
-    "floor": "Nivel de fondo mediano",
+    "rbw": "RBW",
+    "floor": "Fondo mediano",
     "mean": "Media {{value}} V",
     "peak": "{{value}} Hz",
     "window": "Ventana temporal",
@@ -47,7 +47,7 @@
     "showSignal": "Mostrar señal oculta",
     "density": "Ruido blanco eₙ",
     "pink": "Cruce del ruido 1/f",
-    "mains": "Interferencia de la red eléctrica",
+    "mains": "Ruido de red",
     "record": "Duración del registro",
     "averages": "Promedios",
     "showBand": "Banda de detección",
@@ -125,10 +125,10 @@
     "predicted": "Ruido previsto σₓ",
     "measured": "Ruido medido σₓ",
     "snr": "SNR de salida (A / σₓ)",
-    "recordCount": "Mediciones registradas: {{count}}",
+    "recordCount": "Mediciones registradas: {{count}} (barras: ±1 error estándar)",
     "collecting": "Adquisición… {{percent}} %",
     "tradeoff": "Multiplicar τ por 10 divide el ruido por √10 y multiplica el tiempo de establecimiento por 10. Una pendiente mayor también reduce el ruido y ralentiza la respuesta.",
-    "measuredKey": "Banda sombreada: media medida ± σ",
+    "measuredKey": "Banda sombreada: A ± σ medida",
     "predictedKey": "Guías: A previsto y A ± σ"
   },
   "phase": {
@@ -182,7 +182,7 @@
     "previous": "◀",
     "next": "▶",
     "remove": "×",
-    "chopperSpeed": "Frecuencia del chopper",
+    "chopperSpeed": "Frec. chopper",
     "sample": "Muestra",
     "none": "Ninguna",
     "sampleA": "A",
@@ -252,12 +252,12 @@
     "headerY": "Y (V)",
     "headerR": "R (V)",
     "headerTheta": "Θ (°)",
-    "headerTrimR": "δₜ (µε)",
+    "headerTrimR": "εₜ (µε)",
     "headerTrimC": "C (pF)",
     "headerHarmonic": "n",
     "frequencyAxis": "fᵣ (Hz, log)",
     "responseR": "R frente a la frecuencia",
-    "responseTheta": "Θ frente a la frecuencia",
+    "responseTheta": "Θ + θ frente a la frecuencia",
     "responseWaiting": "Registra puntos a distintas frecuencias.",
     "truth": "Valor oculto",
     "estimate": "Estimación del cuaderno",
@@ -269,12 +269,20 @@
     "cutoff": "Corte f꜀",
     "lightHint": "Ajusta el chopper cerca del doble de la frecuencia de la red y τ a 30 ms para ver batidos. A 2f, el LED modulado no contribuye a la señal detectada.",
     "bridgeHint": "Con θ = 0, la deformación se aprecia en X y la capacitancia parásita principalmente en Y. Reduce el ruido y usa los dos ajustes para equilibrar el puente.",
-    "rcHint": "Barre fᵣ y registra cada punto una vez estabilizado. En la gráfica de respuesta, Θ = −45° en el corte si θ = 0.",
+    "rcHint": "Barre fᵣ y registra cada punto una vez estabilizado. En la gráfica de respuesta, Θ + θ = −45° en el corte.",
     "lightReveal": "Divide la amplitud a 1f entre 2/π para obtener el nivel luminoso absoluto. El factor se cancela al dividir la lectura con muestra entre la del haz libre.",
     "bridgeReveal": "La fila más cercana al equilibrio permite estimar la deformación y la capacitancia parásita a partir de los ajustes. El método de cero es más preciso que leer X e Y directamente.",
-    "rcReveal": "La estimación utiliza los puntos registrados alrededor de −45°, una vez corregida la fase de referencia.",
+    "rcReveal": "Cada punto registrado da f꜀ = fᵣ / tan(−Θ), una vez corregida la fase de referencia. En el promedio, los puntos cercanos a −45° pesan más.",
     "csvFilename": "cuaderno-lock-in.csv",
-    "csvClipped": "Entrada recortada"
+    "csvClipped": "Entrada recortada",
+    "responseThetaUnit": "Θ + θ (°)",
+    "columnFrequency": "Frecuencia de referencia (Hz)",
+    "columnPhase": "Fase de referencia (grados)",
+    "columnTheta": "Ángulo de salida (grados)",
+    "columnTrimR": "Ajuste R (microdeformación)",
+    "columnTrimC": "Ajuste C (pF)",
+    "overRange": "EXCESO",
+    "settling": "Espera… {{seconds}} s"
   },
   "a11y": {
     "signalAndNoise": {
@@ -342,10 +350,10 @@
         "interactionHint": "Multiplica por diez la constante de tiempo. Compara la dispersión del ruido y el tiempo de establecimiento. Registra varios ajustes para trazar una curva de ruido."
       },
       "currentDetails": "X indica {{x}} milivoltios. {{noise}} Constante de tiempo de {{tau}} milisegundos, pendiente de {{slope}} decibelios por octava. Mediciones registradas: {{count}}.",
-      "strip": "Historial de X. La banda sombreada representa la media medida más o menos una desviación estándar. La línea discontinua indica la media prevista, con dos líneas finas a una desviación estándar prevista.",
+      "strip": "Historial de X. La banda sombreada representa la amplitud de la señal más o menos la desviación estándar medida, durante el tiempo ya medido. La línea discontinua indica la media prevista, con dos líneas finas a una desviación estándar prevista.",
       "histogram": "Distribución del ruido en torno al valor medio de X. Las barras horizontales muestran el porcentaje de muestras por intervalo de tensión. Una curva gaussiana muestra la distribución prevista.",
       "bode": "Ganancia del filtro en decibelios frente a la frecuencia logarítmica. Se marca el punto de media potencia. En el recuadro con ejes lineales, un rectángulo de altura uno tiene la misma área que la respuesta de potencia.",
-      "scaling": "Desviación estándar medida frente a la constante de tiempo en ejes logarítmicos. Cada curva indica el ruido previsto para un orden del filtro.",
+      "scaling": "Desviación estándar medida frente a la constante de tiempo en ejes logarítmicos. Las barras verticales indican más o menos un error estándar. Cada curva indica el ruido previsto para un orden del filtro.",
       "controls": {
         "timeConstant": "Constante de tiempo τ",
         "slope": "Pendiente del filtro",
@@ -360,7 +368,7 @@
       "measuredNoise": "El ruido medido es de {{sigma}} milivoltios.",
       "predictedNoise": "El ruido previsto es de {{sigma}} milivoltios.",
       "stepSettled": "La respuesta al escalón alcanzó el tiempo de establecimiento al 99 por ciento.",
-      "sigmaRecorded": "Se registró una desviación estándar de {{sigma}}."
+      "sigmaRecorded": "Se registró una desviación estándar de {{sigma}}, más o menos {{error}}."
     },
     "phase": {
       "screenSummary": {
@@ -385,7 +393,8 @@
         "timeConstant": "Constante de tiempo τ",
         "slope": "Pendiente del filtro",
         "single": "Detección monofásica",
-        "dual": "Detección bifásica"
+        "dual": "Detección bifásica",
+        "autoPhaseHelp": "Disponible en modo bifásico, porque necesita Y."
       },
       "autoPhaseResult": "Fase de referencia ajustada a {{phase}}. Y indica {{y}}.",
       "stripSingle": "Historial de la salida en fase X en voltios."
@@ -400,7 +409,7 @@
       "reading": "Referencia a {{frequency}} hercios. X vale {{x}} voltios e Y vale {{y}} voltios.",
       "unlock": "Referencia desbloqueada. Las salidas no son válidas mientras se recupera la sincronización.",
       "inputOverload": "Sobrecarga de entrada. Se recortan las muestras que exceden el rango de entrada.",
-      "outputOverload": "Sobrecarga de salida. El valor absoluto de X supera la sensibilidad.",
+      "outputOverload": "Sobrecarga de salida. Una tensión mostrada supera la sensibilidad.",
       "scope": "Entrada sin recortar en voltios frente al tiempo en milisegundos. Las líneas discontinuas indican los umbrales de recorte cuando son visibles.",
       "controls": {
         "experiment": "Experimento",
@@ -441,7 +450,19 @@
       "outputCleared": "Fin de la sobrecarga de salida.",
       "rowRecorded": "Fila {{count}} registrada en el cuaderno.",
       "sampleRevealed": "Los valores ocultos ya aparecen en el cuaderno.",
-      "responsePlot": "{{quantity}}. Puntos registrados que se muestran: {{count}}."
+      "responsePlot": "{{quantity}}. Puntos registrados que se muestran: {{count}}.",
+      "relocked": "Referencia sincronizada de nuevo.",
+      "inputOk": "La entrada está dentro del rango.",
+      "referenceOk": "La referencia está sincronizada.",
+      "outputOk": "Las tensiones mostradas no superan la sensibilidad.",
+      "settling": "Estabilizando. Se podrá registrar en {{seconds}} segundos.",
+      "settled": "La salida está estabilizada.",
+      "firstReading": "Canal A, {{quantity}}: {{value}}",
+      "secondReading": "Canal B, {{quantity}}: {{value}}",
+      "overRange": "por encima del rango de la pantalla",
+      "noReading": "sin lectura válida",
+      "rowHeader": "Fila",
+      "revealTable": "Valores ocultos y estimaciones del cuaderno"
     },
     "common": {
       "keyboard": {

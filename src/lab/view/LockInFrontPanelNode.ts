@@ -27,7 +27,14 @@ const names = labA11y.controls;
 const degreesPerRadian = 180 / Math.PI;
 const displayFont = new PhetFont({ size: layout.DISPLAY_FONT_SIZE, family: "monospace", weight: "bold" });
 
-function led(label: TReadOnlyProperty<string>, on: TReadOnlyProperty<boolean>): Node {
+/** Indicator lamp whose state is also a sentence for screen readers. */
+function led(
+  label: TReadOnlyProperty<string>,
+  on: TReadOnlyProperty<boolean>,
+  onStatus: TReadOnlyProperty<string>,
+  offStatus: TReadOnlyProperty<string>,
+  maxWidth: number,
+): Node {
   const off = new Circle(layout.INDICATOR_RADIUS, { fill: Colors.ledOffColorProperty });
   const lit = new Circle(layout.INDICATOR_RADIUS, {
     fill: Colors.labWarningColorProperty,
@@ -35,6 +42,10 @@ function led(label: TReadOnlyProperty<string>, on: TReadOnlyProperty<boolean>): 
   });
   return new HBox({
     spacing: layout.COMPACT_GAP,
+    maxWidth,
+    accessibleParagraph: new DerivedProperty([on, onStatus, offStatus], (isOn, onText, offText) =>
+      isOn ? onText : offText,
+    ),
     children: [
       new Node({ children: [off, lit] }),
       instrumentText(label, { font: labLabelFont, fill: Colors.mutedTextColorProperty }),
@@ -52,8 +63,11 @@ class ChannelDisplay extends Node {
   private readonly valueBox: AlignBox;
   private readonly centre = layout.METER_WIDTH / 2;
 
-  public constructor(label: TReadOnlyProperty<string>) {
+  private readonly channelPattern: TReadOnlyProperty<string>;
+
+  public constructor(label: TReadOnlyProperty<string>, channelPattern: TReadOnlyProperty<string>) {
     super();
+    this.channelPattern = channelPattern;
     this.valueBox = new AlignBox(this.value, {
       preferredWidth: layout.DISPLAY_WIDTH,
       preferredHeight: layout.DISPLAY_HEIGHT,
@@ -84,17 +98,21 @@ class ChannelDisplay extends Node {
     ];
   }
 
-  public update(value: number, scale: number, angle: boolean, valid: boolean): void {
+  public update(quantity: string, value: number, scale: number, angle: boolean, valid: boolean): void {
     const fraction = valid ? clamp(value / (angle ? Math.PI : scale), -1, 1) : 0;
     const end = this.centre * (1 + fraction);
     this.bar.setRect(Math.min(this.centre, end), 0, Math.abs(end - this.centre), layout.METER_HEIGHT);
-    const text = valid
-      ? angle
-        ? formatValue(units.degreesStringProperty.value, value * degreesPerRadian, 2)
-        : voltageReadout(value, scale)
-      : units.unavailableStringProperty.value;
+    const reading = angle
+      ? formatValue(units.degreesStringProperty.value, value * degreesPerRadian, 2)
+      : voltageReadout(value, scale);
+    const text = valid ? (reading ?? lab.overRangeStringProperty.value) : units.unavailableStringProperty.value;
     if (this.value.string !== text) {
       this.value.string = text;
+    }
+    const spoken = valid ? (reading ?? labA11y.overRangeStringProperty.value) : labA11y.noReadingStringProperty.value;
+    const paragraph = StringUtils.fillIn(this.channelPattern.value, { quantity, value: spoken });
+    if (this.accessibleParagraph !== paragraph) {
+      this.accessibleParagraph = paragraph;
     }
   }
 }
@@ -113,8 +131,8 @@ function jack(label: TReadOnlyProperty<string>, reference: boolean): Node {
 }
 
 export class LockInFrontPanelNode extends Node {
-  private readonly first = new ChannelDisplay(lab.ch1StringProperty);
-  private readonly second = new ChannelDisplay(lab.ch2StringProperty);
+  private readonly first = new ChannelDisplay(lab.ch1StringProperty, labA11y.firstReadingStringProperty);
+  private readonly second = new ChannelDisplay(lab.ch2StringProperty, labA11y.secondReadingStringProperty);
   public readonly signalJack = jack(lab.inputJackStringProperty, false);
   public readonly referenceJack = jack(lab.referenceJackStringProperty, true);
 
@@ -123,19 +141,16 @@ export class LockInFrontPanelNode extends Node {
   public constructor(model: VirtualExperimentModel) {
     super();
     this.model = model;
-    const outputOverloadProperty = new DerivedProperty(
-      [model.timer.timeProperty, model.sensitivityProperty, model.referenceUnlockProperty],
-      (_time, scale, unlock) => !unlock && Math.abs(model.demodulator.x) > scale,
-    );
     const rows = new AlignGroup({ matchHorizontal: false });
     const group = (title: TReadOnlyProperty<string>, width: number, children: Node[]) =>
       new LockInAmplifierPanel(
         rows.createBox(
           new VBox({
             spacing: layout.COMPACT_GAP,
+            maxWidth: width,
             children: [
               new HStrut(width),
-              instrumentText(title, { font: labHeadingFont, fill: Colors.mutedTextColorProperty }),
+              instrumentText(title, { font: labHeadingFont, fill: Colors.mutedTextColorProperty, maxWidth: width }),
               ...children,
             ],
           }),
@@ -289,7 +304,7 @@ export class LockInFrontPanelNode extends Node {
     bindInstrumentAction(record, keys.record, recordRow);
 
     const responses = new DisposalBag();
-    const announceOverload = (
+    const announce = (
       property: TReadOnlyProperty<boolean>,
       active: TReadOnlyProperty<string>,
       cleared: TReadOnlyProperty<string>,
@@ -297,28 +312,66 @@ export class LockInFrontPanelNode extends Node {
       const on = new Utterance({ alert: active });
       const off = new Utterance({ alert: cleared });
       responses.own(on, off);
-      responses.lazyLink(property, (overload) => this.addAccessibleResponse(overload ? on : off));
+      responses.lazyLink(property, (isActive) => this.addAccessibleResponse(isActive ? on : off));
     };
-    announceOverload(
-      model.inputOverloadProperty,
-      labA11y.inputOverloadStringProperty,
-      labA11y.inputClearedStringProperty,
-    );
-    announceOverload(outputOverloadProperty, labA11y.outputOverloadStringProperty, labA11y.outputClearedStringProperty);
+    announce(model.inputOverloadProperty, labA11y.inputOverloadStringProperty, labA11y.inputClearedStringProperty);
+    announce(model.outputOverloadProperty, labA11y.outputOverloadStringProperty, labA11y.outputClearedStringProperty);
+    announce(model.referenceUnlockProperty, labA11y.unlockStringProperty, labA11y.relockedStringProperty);
+    const settled = new Utterance({ alert: labA11y.settledStringProperty });
+    responses.own(settled);
+    responses.lazyLink(model.canRecordProperty, (canRecord) => {
+      if (canRecord) {
+        this.addAccessibleResponse(settled);
+      }
+    });
     this.disposeEmitter.addListener(() => responses.dispose());
 
     const [inputWidth, referenceWidth, filterWidth, displayWidth] = layout.FRONT_SECTION_WIDTHS;
-    const inputGroup = group(lab.inputStringProperty, inputWidth, [
-      withDials(sensitivity, range),
-      led(lab.inputOverloadStringProperty, model.inputOverloadProperty),
-      autoRange,
-    ]);
+    const inputLed = led(
+      lab.inputOverloadStringProperty,
+      model.inputOverloadProperty,
+      labA11y.inputOverloadStringProperty,
+      labA11y.inputOkStringProperty,
+      inputWidth,
+    );
+    const referenceLed = led(
+      lab.refUnlockStringProperty,
+      model.referenceUnlockProperty,
+      labA11y.unlockStringProperty,
+      labA11y.referenceOkStringProperty,
+      referenceWidth - layout.TABLE_SETTING_WIDTH - layout.SECTION_GAP,
+    );
+    const outputLed = led(
+      lab.outputOverloadStringProperty,
+      model.outputOverloadProperty,
+      labA11y.outputOverloadStringProperty,
+      labA11y.outputOkStringProperty,
+      displayWidth,
+    );
+    const settlingText = (settling: TReadOnlyProperty<string>, done: TReadOnlyProperty<string> | null) =>
+      DerivedProperty.deriveAny([model.settlingTimeLeftProperty, settling, ...(done ? [done] : [])], () => {
+        const seconds = model.settlingTimeLeftProperty.value;
+        return seconds > 0 ? StringUtils.fillIn(settling.value, { seconds }) : (done?.value ?? "");
+      });
+    const settlingStatus = new AlignBox(
+      instrumentText(settlingText(lab.settlingStringProperty, null), {
+        font: labLabelFont,
+        fill: Colors.mutedTextColorProperty,
+        maxWidth: layout.STATUS_WIDTH,
+      }),
+      {
+        preferredWidth: layout.STATUS_WIDTH,
+        xAlign: "left",
+        accessibleParagraph: settlingText(labA11y.settlingStringProperty, labA11y.settledStringProperty),
+      },
+    );
+    const inputGroup = group(lab.inputStringProperty, inputWidth, [withDials(sensitivity, range), inputLed, autoRange]);
     const referenceGroup = group(lab.referenceStringProperty, referenceWidth, [
       withDials(source, frequency, phase, harmonic),
       new HBox({
         spacing: layout.SECTION_GAP,
         children: [
-          led(lab.refUnlockStringProperty, model.referenceUnlockProperty),
+          referenceLed,
           new AlignBox(
             instrumentText(syncReadoutProperty, { font: labLabelFont, fill: Colors.referenceTraceColorProperty }),
             {
@@ -340,8 +393,9 @@ export class LockInFrontPanelNode extends Node {
         spacing: layout.COMPACT_GAP,
         children: [makeChannel(this.first, firstDisplay), makeChannel(this.second, secondDisplay)],
       }),
-      led(lab.outputOverloadStringProperty, outputOverloadProperty),
-      record,
+      outputLed,
+      // The strut balances the status text and keeps the button centered.
+      new HBox({ spacing: layout.COMPACT_GAP, children: [new HStrut(layout.STATUS_WIDTH), record, settlingStatus] }),
     ]);
     const header = new HBox({
       spacing: layout.SECTION_GAP,
@@ -372,15 +426,21 @@ export class LockInFrontPanelNode extends Node {
       sensitivity,
       range,
       autoRange,
+      inputLed,
       source,
       frequency,
       phase,
       harmonic,
       autoPhase,
+      referenceLed,
       tau,
       slope,
       firstDisplay,
+      this.first,
       secondDisplay,
+      this.second,
+      outputLed,
+      settlingStatus,
       record,
     ];
     this.update();
@@ -392,7 +452,9 @@ export class LockInFrontPanelNode extends Node {
     const scale = model.sensitivityProperty.value;
     const first = model.firstDisplayProperty.value;
     const second = model.secondDisplayProperty.value;
-    this.first.update(model.demodulator[first], scale, false, valid);
-    this.second.update(model.demodulator[second], scale, second === "theta", valid);
+    const firstName = first === "x" ? lab.xStringProperty : lab.rStringProperty;
+    const secondName = second === "y" ? lab.yStringProperty : lab.thetaStringProperty;
+    this.first.update(firstName.value, model.demodulator[first], scale, false, valid);
+    this.second.update(secondName.value, model.demodulator[second], scale, second === "theta", valid);
   }
 }

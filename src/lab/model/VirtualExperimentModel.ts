@@ -1,21 +1,20 @@
 /** Owns the Lab scenarios and their shared, fixed-rate acquisition pipeline. */
-import { BooleanProperty, DerivedProperty, Multilink, NumberProperty, Property } from "scenerystack/axon";
+import {
+  BooleanProperty,
+  DerivedProperty,
+  Multilink,
+  NumberProperty,
+  Property,
+  type TReadOnlyProperty,
+} from "scenerystack/axon";
 import { clamp, Random, Range, roundSymmetric } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
-import { Decimator } from "../../common/model/Decimator.js";
 import { Demodulator } from "../../common/model/Demodulator.js";
-import { Histogram } from "../../common/model/Histogram.js";
 import { type FilterOrder, settlingTime } from "../../common/model/LockInMath.js";
 import { NoiseSource } from "../../common/model/NoiseSource.js";
 import { ReferenceOscillator } from "../../common/model/ReferenceOscillator.js";
 import { RingBuffer } from "../../common/model/RingBuffer.js";
-import { RunningStats } from "../../common/model/RunningStats.js";
 import { SampleClock } from "../../common/model/SampleClock.js";
-import {
-  averagedPowerSpectrum,
-  computeMagnitudeSpectrum,
-  type createSpectrumScratch,
-} from "../../common/model/Spectrum.js";
 import { TimeModel } from "../../common/TimeModel.js";
 import {
   FILTER_SETTINGS,
@@ -23,7 +22,6 @@ import {
   NOISE_SETTINGS,
   SAMPLING_SETTINGS,
   SPECTRUM_SETTINGS,
-  STATISTICS_SETTINGS,
   LAB_INSTRUMENT_SETTINGS as settings,
 } from "../../LockInAmplifierConstants.js";
 import type { LockInAmplifierPreferencesModel } from "../../preferences/LockInAmplifierPreferencesModel.js";
@@ -31,7 +29,6 @@ import { BridgeScenario } from "./scenarios/BridgeScenario.js";
 import { ChoppedLightScenario } from "./scenarios/ChoppedLightScenario.js";
 import { RcFilterScenario } from "./scenarios/RcFilterScenario.js";
 
-const WINDOW_SAMPLES = STATISTICS_SETTINGS.WINDOW_SECONDS * SAMPLING_SETTINGS.STRIP_RATE;
 const MAX_RECORD = SPECTRUM_SETTINGS.RECORD_LENGTHS[2];
 const SCOPE_CAPACITY = MAX_RECORD + Math.ceil(SAMPLING_SETTINGS.SAMPLE_RATE / LAB_SETTINGS.CHOP_FREQUENCY_RANGE[0]);
 
@@ -94,10 +91,15 @@ export class VirtualExperimentModel implements TModel {
     range: new Range(0, settings.HIGH_NOISE_DENSITY),
   });
   public readonly inputOverloadProperty = new BooleanProperty(false);
+  /** True while a displayed voltage exceeds the sensitivity, with hysteresis against noise. */
+  public readonly outputOverloadProperty = new BooleanProperty(false);
   public readonly referenceUnlockProperty = new BooleanProperty(false);
   public readonly externalAvailableProperty = new BooleanProperty(true);
   public readonly rowsProperty = new Property<readonly LabRow[]>([]);
   private readonly settledProperty = new BooleanProperty(false);
+  private readonly mutableSettlingTimeLeftProperty = new NumberProperty(0);
+  /** Whole seconds, rounded up, until the output has settled enough to record. */
+  public readonly settlingTimeLeftProperty: TReadOnlyProperty<number> = this.mutableSettlingTimeLeftProperty;
   public readonly canRecordProperty = new DerivedProperty(
     [this.settledProperty, this.referenceUnlockProperty, this.rowsProperty],
     (settled, unlocked, rows) => settled && !unlocked && rows.length < settings.MAX_ROWS,
@@ -110,6 +112,7 @@ export class VirtualExperimentModel implements TModel {
   private readonly savedNotebooks = new Map<ScenarioKey, readonly LabRow[]>();
   private lockUntil = 0;
   private overloadUntil = 0;
+  private outputOverloadUntil = 0;
   private settleUntil = 0;
   private lastExternalFrequency = LAB_SETTINGS.INITIAL_CHOP_FREQUENCY as number;
   private wasExternal = true;
@@ -119,6 +122,7 @@ export class VirtualExperimentModel implements TModel {
   public readonly reference = new ReferenceOscillator(this.scenarios.choppedLight.chopper, { followSignalPhase: true });
   private readonly unlinkMainsFrequency?: () => void;
   private readonly recordSettingsLink: { dispose: () => void };
+  private readonly displayLink: { dispose: () => void };
   public readonly noise: NoiseSource;
   public demodulator = new Demodulator();
 
@@ -138,10 +142,6 @@ export class VirtualExperimentModel implements TModel {
     this.capacitanceTrimProperty,
     this.noiseDensityProperty,
   ];
-  private readonly decimator = new Decimator();
-  public readonly xStatistics = new RunningStats(WINDOW_SAMPLES);
-  private readonly histogram = new Histogram();
-  private readonly histogramScratch = new Float64Array(WINDOW_SAMPLES);
 
   public constructor(seed: number = NOISE_SETTINGS.DEFAULT_SEED, mainsFrequencyProperty?: MainsFrequencyProperty) {
     this.random = new Random({ seed });
@@ -181,6 +181,7 @@ export class VirtualExperimentModel implements TModel {
       } else if (external) {
         this.beginRelock();
       } else {
+        this.lockUntil = 0;
         this.restartSettling();
         this.referenceUnlockProperty.value = false;
       }
@@ -241,6 +242,10 @@ export class VirtualExperimentModel implements TModel {
       ],
       () => this.restartSettling(),
     );
+    this.displayLink = Multilink.multilink(
+      [this.sensitivityProperty, this.firstDisplayProperty, this.secondDisplayProperty],
+      () => this.updateOutputOverload(true),
+    );
   }
 
   private randomizeAll(): void {
@@ -262,10 +267,13 @@ export class VirtualExperimentModel implements TModel {
     this.rowsProperty.reset();
   }
 
+  /** Choose the smallest full scale with headroom for R, or the largest one when none has it. */
   public autoRange(): void {
     if (!this.referenceUnlockProperty.value) {
-      const output = Math.abs(this.demodulator.x);
-      this.sensitivityProperty.value = settings.SENSITIVITIES.find((scale) => scale >= output) ?? 1;
+      // R bounds both X and Y, so either display selection fits on the chosen scale.
+      const output = settings.AUTO_RANGE_HEADROOM * this.demodulator.r;
+      this.sensitivityProperty.value =
+        settings.SENSITIVITIES.find((scale) => scale >= output) ?? Math.max(...settings.SENSITIVITIES);
     }
   }
 
@@ -321,8 +329,45 @@ export class VirtualExperimentModel implements TModel {
 
   private restartSettling(): void {
     this.settleUntil =
-      this.clock.timeProperty.value + settlingTime(this.timeConstantProperty.value, this.filterOrderProperty.value);
+      this.clock.timeProperty.value +
+      settlingTime(
+        this.timeConstantProperty.value,
+        this.filterOrderProperty.value,
+        FILTER_SETTINGS.RECORD_SETTLING_FRACTION,
+      );
     this.settledProperty.value = false;
+    this.updateSettlingTimeLeft();
+  }
+
+  private updateSettlingTimeLeft(): void {
+    this.mutableSettlingTimeLeftProperty.value = Math.max(
+      0,
+      Math.ceil(Math.max(this.settleUntil, this.lockUntil) - this.clock.timeProperty.value),
+    );
+  }
+
+  /**
+   * Compare every displayed voltage with the sensitivity. The overload clears once all of them stay
+   * below a reduced level for the hold time, or at once after the display settings change.
+   */
+  private updateOutputOverload(settingsChanged: boolean): void {
+    const { demodulator } = this;
+    const first = Math.abs(demodulator[this.firstDisplayProperty.value]);
+    const second = this.secondDisplayProperty.value === "y" ? Math.abs(demodulator.y) : 0;
+    const output = Math.max(first, second);
+    const scale = this.sensitivityProperty.value;
+    const time = this.clock.timeProperty.value;
+    if (this.referenceUnlockProperty.value || (settingsChanged && output <= scale)) {
+      this.outputOverloadProperty.value = false;
+      return;
+    }
+    const overloaded = this.outputOverloadProperty.value;
+    if (output > (overloaded ? settings.OUTPUT_OVERLOAD_CLEAR_RATIO * scale : scale)) {
+      this.outputOverloadUntil = time + settings.OUTPUT_OVERLOAD_HOLD;
+      this.outputOverloadProperty.value = true;
+    } else if (time >= this.outputOverloadUntil) {
+      this.outputOverloadProperty.value = false;
+    }
   }
 
   /** Return a snapshot of the selected experiment's unknowns. */
@@ -333,30 +378,6 @@ export class VirtualExperimentModel implements TModel {
   /** Copy the latest triggered input trace into the caller's storage. */
   public copyScopeTrace(out: Float64Array): number {
     return this.scopeInput.copyTriggered(out.length, out, this.scopePhase);
-  }
-
-  /** Read a spectrum of the latest full record, reusing caller-owned scratch. */
-  public readSpectrum(
-    record: Float64Array,
-    scratch: ReturnType<typeof createSpectrumScratch>,
-  ): Float64Array | undefined {
-    return this.scopeInput.copyLatest(record.length, record) === record.length
-      ? computeMagnitudeSpectrum(record, scratch)
-      : undefined;
-  }
-
-  /** Average previously captured full records using the same normalization as the live spectrum. */
-  public readAveragedPower(
-    records: readonly Float64Array[],
-    scratch: ReturnType<typeof createSpectrumScratch>,
-  ): Float64Array {
-    return averagedPowerSpectrum(records, scratch);
-  }
-
-  /** Refresh the histogram from the current decimated X window. */
-  public readHistogram(): Histogram {
-    this.histogram.update(this.xStatistics, this.histogramScratch);
-    return this.histogram;
   }
 
   /** Restore the instrument, seeded unknowns and notebook to their starting state. */
@@ -389,17 +410,16 @@ export class VirtualExperimentModel implements TModel {
     this.wasExternal = this.reference.lockedProperty.value;
     this.referenceUnlockProperty.value = false;
     this.inputOverloadProperty.value = false;
+    this.outputOverloadProperty.value = false;
     this.lockUntil = 0;
     this.overloadUntil = 0;
+    this.outputOverloadUntil = 0;
     this.chopperAngle = 0;
     this.noise.driftRate = this.scenarioProperty.value === "bridge" ? 0 : LAB_SETTINGS.DRIFT_RATE;
     this.noise.reset();
     this.demodulator.reset();
     this.scopeInput.reset();
     this.scopePhase.reset();
-    this.decimator.reset();
-    this.xStatistics.reset();
-    this.histogram.reset();
   }
 
   /** Schedule a capped batch and process samples in order without allocating. */
@@ -433,10 +453,6 @@ export class VirtualExperimentModel implements TModel {
       );
       this.scopeInput.push(input);
       this.scopePhase.push(phase);
-      const decimated = this.decimator.process(this.demodulator.x);
-      if (decimated !== undefined) {
-        this.xStatistics.push(decimated);
-      }
     }
     if (this.activeScenario === this.scenarios.choppedLight) {
       this.chopperAngle = this.scenarios.choppedLight.chopper.carrierPhaseAt((lastSample - 1) * sampleDt);
@@ -446,6 +462,8 @@ export class VirtualExperimentModel implements TModel {
     }
     this.inputOverloadProperty.value = endTime < this.overloadUntil;
     this.referenceUnlockProperty.value = external && endTime < this.lockUntil;
+    this.updateOutputOverload(false);
+    this.updateSettlingTimeLeft();
     this.settledProperty.value = endTime >= this.settleUntil;
     this.timer.advance(due * sampleDt);
   }
@@ -454,14 +472,17 @@ export class VirtualExperimentModel implements TModel {
   public dispose(): void {
     this.unlinkMainsFrequency?.();
     this.recordSettingsLink.dispose();
+    this.displayLink.dispose();
     this.canRecordProperty.dispose();
     this.settledProperty.dispose();
+    this.mutableSettlingTimeLeftProperty.dispose();
     for (const property of this.controls) {
       property.dispose();
     }
     this.scenarioProperty.dispose();
     this.rowsProperty.dispose();
     this.inputOverloadProperty.dispose();
+    this.outputOverloadProperty.dispose();
     this.referenceUnlockProperty.dispose();
     this.externalAvailableProperty.dispose();
     this.clock.dispose();
