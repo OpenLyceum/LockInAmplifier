@@ -34,7 +34,6 @@ Implement `LabScenario` under `src/lab/model/scenarios/` with SI units and a sca
 |---|---|
 | OpenLyceum/Oscilloscope@`189ba3a` | `src/common/model/Spectrum.ts` |
 | OpenLyceum/Oscilloscope@`8a0a81e` | `src/common/view/DisposalBag.ts` |
-| OpenLyceum/Oscilloscope@`848aaa9` | `src/phase/view/RotaryKnob.ts`, `src/phase/view/KnobDragListener.ts` |
 | OpenLyceum/Oscilloscope@`8bfc5f9` | `src/common/controls/{RotaryKnob,KnobDragListener,RotarySwitch,PanelButton}.ts`, `src/common/downloadFile.ts` |
 | OpenLyceum/ACPhasor@`fe24fea` | `src/common/view/axisScale.ts` |
 | OpenLyceum/ACPhasor@`880c49a` | `src/common/view/LockInAmplifierNumberControl.ts` |

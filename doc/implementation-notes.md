@@ -5,10 +5,10 @@ disposal. Signal processing equations and Lab experiments are in [model.md](./mo
 
 ## Architecture
 
-Five screens share the `20,480 Hz` sampling and demodulation core in `src/common/model/`, charts
-and `DisposalBag` in `src/common/view/`, hardware controls (`RotaryKnob`, `RotarySwitch`,
-`TimeConstantControl`, `SlopeRadioButtonGroup`, `BlockDiagramNode`) in `src/common/controls/`, and
-`src/common/TimeModel.ts`:
+Five screens share the `20,480 Hz` sampling and demodulation core in `src/common/model/`, charts,
+`TimeConstantControl`, `SlopeRadioButtonGroup`, `BlockDiagramNode` and `DisposalBag` in
+`src/common/view/`, hardware controls (`RotaryKnob`, `RotarySwitch`, `PanelButton`) in
+`src/common/controls/`, and `src/common/TimeModel.ts`:
 
 - `src/signal-and-noise/` — `SignalAndNoiseScreen`, `SignalAndNoiseModel`, `SignalAndNoiseScreenView`
 - `src/mixing/` — `MixingScreen`, `MixingModel`, `MixingScreenView`
@@ -45,6 +45,9 @@ and `DisposalBag` in `src/common/view/`, hardware controls (`RotaryKnob`, `Rotar
 
 - Chart descriptions, readouts and discrete state changes (recorded notebook rows, overload clears)
   update in the PDOM without per-sample speech chatter.
+- The Lab notebook and reveal grids are drawn without accessible content. `accessibleTable.ts` builds a
+  matching HTML table with row and column headers. Channel displays, lamps and the settling time have
+  paragraphs beside their controls.
 - `DisposalBag` (`src/common/view/DisposalBag.ts`) collects Property links, input listeners and
   owned child nodes for deterministic teardown across all chart nodes, rotary controls and the five
   `*ScreenSummaryContent` classes; each screen model disposes its composed `TimeModel`.
@@ -53,8 +56,9 @@ and `DisposalBag` in `src/common/view/`, hardware controls (`RotaryKnob`, `Rotar
 
 - `tests/common/` — `lockInMath`, `sampling`, `demodulator`, `lowPassCascade`, `harmonics`, `noise`,
   `outputNoise`, `spectrum`, `scenarios`, `performance`, and per-screen model suites
-  (`signalAndNoiseModel`, `mixingModel`, `filteringModel`, `phaseModel`, `labModel`).
+  (`signalAndNoiseModel`, `mixingModel`, `filteringModel`, `phaseModel`, `labModel`), plus `rcAnalysis` and `labView`.
 - `tests/TimeModel.test.ts` and `tests/memory-leak.test.ts` — clock unit tests and WeakRef/GC
   disposal across all models, charts, controls and screen summaries.
 - `tests/browser/keyboard.spec.ts` (`npm run test:browser`) — Playwright keyboard interaction
-  checks on rotary controls and screens.
+  checks on rotary controls and screens. `tests/browser/layout.spec.ts` checks panel bounds on every
+  screen in every language.
