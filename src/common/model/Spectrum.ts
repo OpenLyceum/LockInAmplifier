@@ -42,7 +42,7 @@ export function computeMagnitudeSpectrum(samples: Float64Array, scratch: Spectru
   return magnitudes;
 }
 
-/** Average squared peak amplitudes (V²) across records. The returned buffer is reused on each call. */
+/** Average squared peak amplitudes (V²) across records. The returned buffer is reused on each call.  @internal Exported for unit tests; not part of the application API. */
 export function averagedPowerSpectrum(frames: readonly Float64Array[], scratch: SpectrumScratch): Float64Array {
   if (!SPECTRUM_SETTINGS.AVERAGE_COUNTS.some((count) => count === frames.length)) {
     throw new RangeError("Unsupported spectrum average count");
